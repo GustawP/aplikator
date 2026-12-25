@@ -13,7 +13,7 @@ from typing import Any
 from .config import Config
 from .db import WYSLANE, Baza
 from .filtry import _data, ocen, wymaga_studenta
-from .oferta import prawie_ten_sam_tytul, ta_sama_firma, to_samo_ogloszenie, wspolna_tresc
+from .oferta import adres_pracuj, prawie_ten_sam_tytul, ta_sama_firma, to_samo_ogloszenie, wspolna_tresc
 
 log = logging.getLogger("aplikator.porzadki")
 
@@ -47,9 +47,23 @@ def przy_starcie(cfg: Config, baza: Baza) -> None:
     if wersja < 8:
         from .mail.monitor import dopasuj_zalegle
         dopasuj_zalegle(baza)
-        baza.ustaw("wersja_danych", "8")
+    if wersja < 9:
+        _napraw_adresy(baza)
+        baza.ustaw("wersja_danych", "9")
     przelicz_odfiltrowane(cfg, baza)
     wygasle(baza)
+
+
+def _napraw_adresy(baza: Baza) -> None:
+    """Do wersji 1.7.1 oferty z maili miały adres z samym numerem, a pod takim Pracuj.pl pokazuje ogólną listę.
+    Odnośnik nie otwierał więc ogłoszenia, a ofert z alertów nie dało się odczytać: te, których nie ma na liście, wracają do wczytania."""
+    with baza.tx() as c:
+        for tabela in ("oferty", "linki"):
+            for r in c.execute(f"SELECT rowid AS nr, adres FROM {tabela} WHERE adres LIKE '%pracuj.pl/praca/oferta,%'").fetchall():
+                c.execute(f"UPDATE {tabela} SET adres=? WHERE rowid=?", (adres_pracuj(r["adres"]) or r["adres"], r["nr"]))
+    nieznane = [(a["url"],) for a in baza.wiele("SELECT url FROM alerty WHERE wczytany=1 AND url LIKE '%pracuj.pl/praca/oferta,%'") if not baza.znajdz_url(a["url"])]
+    with baza.tx() as c:
+        c.executemany("UPDATE alerty SET wczytany=0 WHERE url=?", nieznane)
 
 
 def _przywrocone(baza: Baza) -> set[int]:

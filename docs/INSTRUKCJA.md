@@ -66,7 +66,7 @@ Zamiast hasła aplikacji możesz użyć Gmail API tylko do odczytu: w Google Clo
 - Zgody zaznacza wszystkie oprócz marketingowych. Zmienisz to w `config.yaml` (`wysylka.zgody`). Oświadczeń o Tobie, np. o orzeczeniu albo karalności, nie zaznacza nigdy.
 - Status zmienia się na „Wysłana”, gdy strona podziękuje za aplikację, albo na „Dostarczona”, gdy przyjdzie mail z potwierdzeniem. Przez 40 minut po kliknięciu aplikacja sprawdza pocztę częściej.
 - **eRecruiter spoza Pracuj.pl i e-maile** aplikacja wysyła sama do końca. Jeśli formularz pyta o coś nowego, zatrzymuje się i pokazuje pytanie. Jeśli strona chce sprawdzić, czy jesteś człowiekiem, oddaje formularz do Twojej przeglądarki.
-- Pracuj.pl i eRecruiter same dołączają CV zapisane na koncie. Pomocnik zdejmuje je z tego formularza i dodaje to z podglądu. Na koncie nic nie zmienia.
+- Pracuj.pl i eRecruiter same dołączają CV zapisane na koncie. Pomocnik zdejmuje je z tego formularza i dodaje to z podglądu. Na koncie nic nie zmienia. Nazwę dołączonego pliku podaje w okienku w rogu, a gdy wymiana się nie uda, mówi o tym i daje ścieżkę do właściwego.
 - Wiadomość na Pracuj.pl ma limit 500 znaków, pod polem jest licznik. E-mail zostaje taki, jak na koncie, bo po zmianie portal nie pokazuje aplikacji w historii i nie wysyła maili o statusie. Pomocnik ostrzega, gdy zalogowane jest inne konto niż `GMAIL_ADRES`.
 - Po błędzie, restarcie ani według harmonogramu nic nie wysyła się samo.
 - Wysłany PDF zostaje w `data/wyslane/`. Przebieg pracy jest w `data/dziennik.log`, a budowa ostatnich formularzy (bez Twoich danych) w `data/formularze/`.

@@ -102,7 +102,7 @@ def test_stare_paczki_dostaja_podpis_bez_zmiany_tresci(cfg, baza, paczka):
         po = baza.paczka(x)
         assert po["wersja"] == przed[x]["wersja"] and po["cv"] == przed[x]["cv"] and po["utworzono"] == przed[x]["utworzono"]
     assert skrot(cfg, baza, a)["wiadomosc"] == "model" and skrot(cfg, baza, a)["punkty"]["model"] == 1
-    assert skrot(cfg, baza, b)["wiadomosc"] == "automat" and baza.wez("wersja_danych") == "8"
+    assert skrot(cfg, baza, b)["wiadomosc"] == "automat" and baza.wez("wersja_danych") == "9"
 
 
 def test_czyszczenie_podpisuje_to_co_zostalo(cfg, baza, paczka):

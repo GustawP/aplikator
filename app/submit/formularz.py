@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from .. import okna_windows
 from ..config import KATALOG, Config
 from ..pobieranie import BLOKADA_PROFILU, BladPobierania, ProfilZajety, czysta_strona, otworz_kontekst, profil_zajety, program_przegladarki, wez_profil, zamknij_kontekst
-from ..text import czysc, norm
+from ..text import czysc, norm, ten_plik
 from .pola import Kontekst, Pole, decyduj, jako_pytanie
 
 log = logging.getLogger("aplikator.formularz")
@@ -130,7 +130,7 @@ def wypelnij_strone(strona: Any, k: Kontekst, pdf: Path, *, auto: bool, przed_wy
         if auto and (inne_konto := _inne_konto(strona, k)):
             return WynikWysylki("pytania", "Na Pracuj.pl zalogowane jest inne konto", [inne_konto])
         if auto and not cv_dolaczone:
-            podmienione = _ustaw_cv(strona, pdf)
+            podmienione = _ustaw_cv(strona, pdf, k.master.kto)
             if podmienione is False:
                 return WynikWysylki("reczne", f"Nie udało się zamienić CV z konta na to z podglądu, więc nic nie wysłałem. Zrób to w otwartym oknie, plik: {pdf}")
             cv_dolaczone = bool(podmienione)
@@ -215,11 +215,10 @@ def _czekaj_az(strona: Any, warunek: Callable[[], bool], sekundy: float = 30) ->
     return False
 
 
-def _ustaw_cv(strona: Any, pdf: Path) -> bool | None:
+def _ustaw_cv(strona: Any, pdf: Path, kto: str) -> bool | None:
     """Pracuj.pl i eRecruiter same dołączają CV zapisane na koncie. Zdejmuje je z tego formularza i dodaje plik z podglądu.
     None: to inny formularz, zwykłe pole na plik wypełni reszta programu. Na koncie nic się nie zmienia."""
-    nazwa, poczatek = pdf.name, pdf.name[:14]             # portal może skracać długie nazwy na ekranie
-    jest = lambda: strona.get_by_text(re.compile("^" + re.escape(poczatek))).first.is_visible()
+    nasz = lambda e: ten_plik(e.inner_text(), pdf.name, kto)
     if strona.locator('[data-test="input-firstName"]').count():             # formularz Pracuj.pl
         z_cv = strona.locator('[data-test="radio-withCV"]')
         if z_cv.count() and not z_cv.first.is_checked():
@@ -236,22 +235,20 @@ def _ustaw_cv(strona: Any, pdf: Path) -> bool | None:
         if not _czekaj_az(strona, lambda: pole.count() > 0, 5):
             return False
         pole.first.set_input_files(str(pdf))
-        return _czekaj_az(strona, jest)
-    pole = strona.locator('input[type=file][name$="fuCv"]')
-    if pole.count():                                                          # formularz eRecruiter
-        pliki = strona.locator("table.uploaded-cv-files tr:has(a.btn-delete)")
-        obce = lambda: [i for i in range(pliki.count()) if nazwa not in pliki.nth(i).inner_text()]
-        for _ in range(6):
-            if not (zbedne := obce()):
+        return _czekaj_az(strona, lambda: nasz(strona.locator("body")))      # stare CV jest już zdjęte, więc nazwa może pochodzić tylko z nowego
+    pole, pliki = strona.locator('input[type=file][name$="fuCv"]'), strona.locator("table.uploaded-cv-files tr:has(a.btn-delete)")
+    if pole.count() or pliki.count():                                         # formularz eRecruiter
+        for _ in range(6):                                                    # zdejmuje też plik o tej samej nazwie: mógł zostać z wcześniejszej próby, sprzed poprawek w podglądzie
+            if not (ile := pliki.count()):
                 break
-            ile = pliki.count()
-            pliki.nth(zbedne[0]).locator("a.btn-delete").click(timeout=5000)
-            if not _czekaj_az(strona, lambda: strona.locator('input[type=file][name$="fuCv"]').count() > 0 and pliki.count() < ile):
+            pliki.first.locator("a.btn-delete").click(timeout=5000)
+            if not _czekaj_az(strona, lambda: pole.count() > 0 and pliki.count() < ile):
                 return False
             strona.wait_for_timeout(500)
-        if not pliki.count():
-            pole.first.set_input_files(str(pdf))
-        return _czekaj_az(strona, lambda: pliki.count() == 1 and poczatek in pliki.first.inner_text())
+        if pliki.count() or not pole.count():
+            return False
+        pole.first.set_input_files(str(pdf))
+        return _czekaj_az(strona, lambda: pliki.count() == 1 and nasz(pliki.first))
     return None
 
 

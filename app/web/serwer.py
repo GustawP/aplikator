@@ -72,6 +72,7 @@ class Pomocnik(BaseModel):
     pola: list[dict[str, Any]] = Field(default=[], max_length=600)
     przyciski: list[dict[str, Any]] = Field(default=[], max_length=600)
     konto: str = ""
+    cv: str = Field(default="", max_length=20)
     dowod: str = Field(default="", max_length=400)
 
 
@@ -299,7 +300,7 @@ def utworz(cfg: Config, baza: Baza, z_harmonogramem: bool = True) -> FastAPI:
         if not z:
             raise ZlaZmiana("Ta oferta nie czeka już na wysłanie. Kliknij przy niej „Wyślij” jeszcze raz")
         if co == "plan":
-            return przekazanie.plan(cfg, z, d.adres, d.pola, d.przyciski, d.konto)
+            return przekazanie.plan(cfg, z, d.adres, d.pola, d.przyciski, d.konto, d.cv)
         if co == "plik":
             return przekazanie.plik(z)
         if co == "wyslana":

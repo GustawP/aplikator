@@ -30,6 +30,13 @@ def kanoniczny(url: str) -> str:
     return urlunsplit((cz.scheme or "https", host, cz.path.rstrip("/") or "/", urlencode(sorted(q)), ""))
 
 
+def adres_pracuj(url: str) -> str:
+    """Adres, pod którym otwiera się oferta z Pracuj.pl, bez śledzenia. Dla innych stron pusty.
+    Pod samym numerem („/praca/oferta,123”) portal pokazuje ogólną listę, a przed numerem przyjmuje dowolny napis."""
+    m = re.match(r"https?://(?:[\w-]+\.)?pracuj\.pl/praca/(?:([^/?#]*),)?oferta,(\d+)", url or "", re.I)
+    return f"https://www.pracuj.pl/praca/{m[1] or 'x'},oferta,{m[2]}" if m else ""
+
+
 _PRAWNE = re.compile(r"\b(sp(olka)?|z|o\.?\s?o|oo|s\.?a\.?|sp\.?k\.?|ograniczona|odpowiedzialnoscia|akcyjna|komandytowa|"
                      r"polska|poland|polsce|polski|oddzial|group|grupa|gmbh|ltd|llc|inc|the|w|company|services?)\b\.?")
 

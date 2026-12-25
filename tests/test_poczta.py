@@ -1,5 +1,6 @@
 import pytest
 
+from app.db import teraz
 from app.mail import monitor
 from app.mail.klasyfikacja import Mail, rozpoznaj
 
@@ -56,6 +57,23 @@ def test_alert_daje_linki():
 
 def _wynik():
     return {"maile": 0, "zmiany": 0, "dodane": 0, "do_sprawdzenia": 0, "linki": 0}
+
+
+def test_alert_z_pracuj_otwiera_wlasciwa_oferte(cfg, baza, oferta):
+    """Pod samym numerem Pracuj.pl pokazuje ogólną listę ofert. Tak przepadały oferty z alertów, a odnośniki przy aplikacjach z poczty nie otwierały ogłoszenia."""
+    from app import pipeline, porzadki
+    P, w = "https://www.pracuj.pl/praca/", _wynik()
+    monitor.przetworz(baza, mail("Staż IT - to ostatni moment", "[Staż IT](https://pracuj.pl/praca/staz-it-warszawa,oferta,1005200001?sendid=abc&utm_source=mail)", "rekomendacje@wysylka.pracuj.pl", ident="n", czas=teraz()), w)
+    assert w["linki"] == 1 and [a[0] for a in pipeline._alerty(cfg, baza)] == [P + "staz-it-warszawa,oferta,1005200001"]
+    monitor.przetworz(baza, mail("Analityk: Twoja aplikacja jest już u pracodawcy.", "Twoja aplikacja jest już u pracodawcy" + STOPKA.replace("oid=1001", "oid=1005200002"), ident="p", czas=teraz()), w)
+    znana = baza.dodaj(oferta(url=P + "oferta,1005200003", portal_id="1005200003", tytul="Staż w kadrach", firma="Inna Firma"), "odfiltrowana")
+    with baza.tx() as c:
+        c.executemany("INSERT INTO alerty(url, tytul, firma, czas, wczytany) VALUES(?,'','',?,1)", [(P + f"oferta,{n}", teraz()) for n in (1005200003, 1005200004)])
+    baza.ustaw("wersja_danych", "8")
+    porzadki.przy_starcie(cfg, baza)
+    assert sorted(a[0] for a in pipeline._alerty(cfg, baza)) == [P + "staz-it-warszawa,oferta,1005200001", P + "x,oferta,1005200004"]      # przepadły wraca, a znany nie
+    assert baza.oferta(znana)["adres"] == P + "x,oferta,1005200003" and baza.oferta(znana)["url"] == P + "oferta,1005200003"
+    assert not baza.wiele("SELECT 1 FROM oferty WHERE adres LIKE '%/praca/oferta,%'") and baza.wez("wersja_danych") == "9"
 
 
 def test_status_wyslanej_aplikacji(baza, oferta):

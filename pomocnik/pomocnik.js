@@ -25,7 +25,7 @@
   }, true);
 
   // --- okienko w rogu strony ---
-  function pokaz(opis, lista = [], uwaga = "") {
+  function pokaz(opis, lista = [], uwaga = "", sciezka = "") {
     const el = (t, css, tresc) => { const e = document.createElement(t); e.style.cssText = css; if (tresc) e.textContent = tresc; return e; };
     if (!okno || !okno.isConnected) { okno = el("div", "all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483647"); okno.id = "aplikator-pomocnik"; okno.attachShadow({ mode: "open" }); document.documentElement.append(okno); }
     const b = el("section", "box-sizing:border-box;width:320px;max-height:60vh;overflow:auto;padding:14px 16px;border-radius:8px;background:#16202b;color:#fff;font:14px/1.45 'Segoe UI',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)");
@@ -33,8 +33,13 @@
     b.append(el("div", "color:#a9b8c8;font-size:12.5px;margin-bottom:6px", `Aplikator. ${z.tytul}, ${z.firma}`), el("div", "", opis));
     if (lista.length) { const ul = el("ul", "margin:8px 0 0;padding-left:18px"); lista.slice(0, 8).forEach(x => ul.append(el("li", "", x))); b.append(ul); }
     if (uwaga) b.append(el("div", "margin-top:8px;padding-top:8px;border-top:1px solid #33424f;color:#f2c56b", uwaga));
-    const x = el("button", "margin-top:10px;padding:4px 10px;border:1px solid #4b5d70;border-radius:5px;background:transparent;color:#dfe7ef;font:inherit;font-size:13px;cursor:pointer", "Ukryj");
-    x.onclick = () => okno.remove(); b.append(x);
+    const guzik = t => { const g = el("button", "margin:10px 8px 0 0;padding:4px 10px;border:1px solid #4b5d70;border-radius:5px;background:transparent;color:#dfe7ef;font:inherit;font-size:13px;cursor:pointer", t); b.append(g); return g; };
+    if (sciezka) {                                            // w oknie wyboru pliku wystarczy wkleić ścieżkę
+      b.append(el("div", "margin-top:8px;font-size:12px;color:#a9b8c8;overflow-wrap:anywhere", sciezka));
+      const k = guzik("Kopiuj ścieżkę do CV");
+      k.onclick = () => navigator.clipboard.writeText(sciezka).then(() => { k.textContent = "Skopiowane"; }, () => { k.textContent = "Zaznacz i skopiuj ją wyżej"; });
+    }
+    guzik("Ukryj").onclick = () => okno.remove();
     okno.shadowRoot.replaceChildren(b);
   }
 
@@ -51,46 +56,68 @@
     const m = norm(document.body.innerText).match(new RegExp(z.potwierdzenie));
     return m ? m[0] : new RegExp(z.adres_potwierdzenia, "i").test(location.pathname) ? "strona z podziękowaniem" : "";
   }
-  const odcisk = () => [location.href.split("#")[0], ...apl.zbierz().map(p => p.typ + p.nazwa + p.opis.length), ...apl.przyciski().map(b => b.tekst), potwierdzone(), apl.sprawdzanie()].join("|");
+  const odcisk = () => [location.href.split("#")[0], ...apl.zbierz().map(p => p.typ + p.nazwa + p.opis.length), ...apl.przyciski().map(b => b.tekst), wybraneCv(), ...wierszeCv().map(tekst), potwierdzone(), apl.sprawdzanie()].join("|");
   async function zmiana(bylo) { while (odcisk() === bylo) await czekaj(700); }
 
   // --- wypełnianie ---
   async function kliknij(e) { const nr = `${Date.now()}-${++nrKlik}`; e.setAttribute("data-apl-klik", nr); await powiedz("klik", { nr }); }
   const zdarzenia = e => { for (const n of ["input", "change"]) e.dispatchEvent(new Event(n, { bubbles: true })); };
-  async function ustawPlik(e) {
+  async function ustawPlik(pole) {                            // pole szukane dopiero, gdy plik jest gotowy: strona mogła je w tym czasie narysować od nowa
     if (!plikCv) { const p = await powiedz("plik"); plikCv = new File([Uint8Array.from(atob(p.dane), c => c.charCodeAt(0))], p.nazwa, { type: "application/pdf" }); }
-    const dt = new DataTransfer(); dt.items.add(plikCv); e.files = dt.files; zdarzenia(e);
+    const e = pole(), dt = new DataTransfer(); dt.items.add(plikCv); e.files = dt.files; zdarzenia(e);
+  }
+  /* Czy napis mówi o CV z podglądu. Sam początek „CV_Imię_Nazwisko” nie wystarcza, bo tak samo nazywa się zwykle CV zapisane na koncie.
+     Portal może skrócić długą nazwę: wtedy musi być widać też początek nazwy firmy */
+  const naszPlik = t => t.includes(z.plik) || !!z.plik_od && (t.match(/[^\s…]+(?=…|\.\.\.)/g) || []).some(p => p.length >= z.plik_od && z.plik.startsWith(p));
+  const PLIK = /[^\s/\\][^/\\]{0,120}?\.(pdf|docx?|odt|rtf|jpe?g|png)|[^\s…]{6,}(…|\.\.\.)/i;
+  const kartaCv = () => $('[data-test="button-selectedCvPrimaryAction"]'), wierszeCv = () => $$("table.uploaded-cv-files tr").filter(w => w.querySelector("a.btn-delete"));
+  /* Napis z karty z wybranym CV na Pracuj.pl. Gdzie indziej na stronie mogą być wymienione inne pliki z konta */
+  const wybraneCv = () => { for (let p = kartaCv(); p && p !== document.body; p = p.parentElement) if (PLIK.test(tekst(p))) return tekst(p); return ""; };
+  let obceCv = "", nieZdjete = false;                         // nazwa innego CV, które teraz jest w formularzu, i czy nie dało się go zdjąć
+  async function zapamietaj(stan) { Object.assign(z, stan); await powiedz("stan", { stan }); }
+  async function cvGotowe() { obceCv = ""; if (!z.cvDodane) await zapamietaj({ cvDodane: true }); return true; }
+  async function wgraj(pole) { await zapamietaj({ cvWgrane: true }); await ustawPlik(pole); }
+  /* Zwykłe kliknięcie, a gdy nic nie dało, pełne naciśnięcie: niektóre menu otwierają się już na wciśnięcie przycisku myszy */
+  function nacisnij(e, pelne) {
+    if (pelne) for (const n of ["pointerdown", "mousedown", "pointerup", "mouseup"]) e.dispatchEvent(new (n[0] === "p" ? PointerEvent : MouseEvent)(n, { bubbles: true, cancelable: true, composed: true, detail: 1, buttons: n.endsWith("down") ? 1 : 0, ...(n[0] === "p" ? { pointerType: "mouse", isPrimary: true } : {}) }));
+    e.click();
   }
   /* Pracuj.pl i eRecruiter same dołączają CV zapisane na koncie. Zdejmuje je z tego formularza i dodaje plik z podglądu; na koncie nic się nie zmienia.
-     true: jest właściwy plik, false: nie udało się, null: zwykłe pole na plik */
+     Plik o tej samej nazwie, ale nie wgrany teraz, też wymienia: mógł zostać z wcześniejszej próby, sprzed poprawek w podglądzie.
+     true: jest właściwy plik, false: nie udało się, "twoje": właściwy już był, a teraz jest inny, wybrany przez Ciebie, null: zwykłe pole na plik */
   async function ustawCv() {
-    const poczatek = z.plik.slice(0, 14), jest = () => document.body.innerText.includes(poczatek);
+    obceCv = "";
     if ($('[data-test="input-firstName"]')) {
-      const zCv = $('[data-test="radio-withCV"]'), pole = () => $('input[type=file][name^="cvFiles"]'), karta = () => $('[data-test="button-selectedCvPrimaryAction"]');
+      const zCv = $('[data-test="radio-withCV"]'), pole = () => $('input[type=file][name^="cvFiles"]');
       if (zCv && !zCv.checked) { zCv.click(); await czekaj(500); }
-      await az(() => pole() || karta(), 10000);
-      if (karta() && jest()) return true;
-      const napis = t => $$("button, a, li, span, div").find(e => !e.children.length && tekst(e) === t && widoczny(e));
-      for (let i = 0; i < 4 && !pole() && karta(); i++) {
-        const w = napis("Więcej"); if (!w) break;
-        w.click(); await az(() => napis("Usuń z formularza"), 2000);
-        const u = napis("Usuń z formularza"); if (!u) break;
-        u.click(); await czekaj(700);
+      await az(() => pole() || wybraneCv(), 10000);
+      if (z.cvWgrane && naszPlik(wybraneCv())) return cvGotowe();
+      obceCv = (wybraneCv().match(PLIK) || [""])[0];
+      if (z.cvDodane && obceCv) return "twoje";
+      const napis = (t, skad = document) => [...skad.querySelectorAll("button, a, li, span, div")].find(e => !e.children.length && tekst(e) === t && widoczny(e));
+      for (let i = 0; i < 4 && !nieZdjete && !pole() && kartaCv(); i++) {      // po nieudanej próbie już nie klika w menu, żeby nie przeszkadzać Ci w ręcznej zamianie
+        let blok = kartaCv(); while (blok.parentElement && !napis("Więcej", blok)) blok = blok.parentElement;      // menu tej karty, a nie inne „Więcej” na stronie
+        const w = napis("Więcej", blok); if (!w) break;
+        nacisnij(w, i % 2); await az(() => napis("Usuń z formularza"), 2000);
+        const u = napis("Usuń z formularza"); if (!u) continue;
+        nacisnij(u, i % 2); await az(pole, 1500);
       }
-      if (!await az(pole, 5000)) return false;
-      await ustawPlik(pole());
-      return az(jest, 30000);
+      if (!await az(pole, nieZdjete ? 0 : 5000)) { nieZdjete = true; return false; }
+      await wgraj(pole);
+      return await az(() => naszPlik(wybraneCv()), 30000) ? cvGotowe() : false;
     }
-    const pole = () => $('input[type=file][name$="fuCv"]'), wiersze = () => $$("table.uploaded-cv-files tr").filter(w => w.querySelector("a.btn-delete"));
+    const pole = () => $('input[type=file][name$="fuCv"]');
     if (!pole() && !$("table.uploaded-cv-files")) return null;
     for (;;) {                                                // każde dodanie i usunięcie pliku może przeładować stronę: wtedy zaczyna się od nowa
-      const w = wiersze();
-      if (w.length === 1 && tekst(w[0]).includes(poczatek)) return true;
-      if (++z.proby > 10) return false;
-      await powiedz("stan", { stan: { proby: z.proby } });
-      const obcy = w.find(x => !tekst(x).includes(poczatek)) || w[1];
-      if (obcy) { await kliknij(obcy.querySelector("a.btn-delete")); await az(() => wiersze().length < w.length, 20000); }
-      else if (pole()) { await ustawPlik(pole()); await az(() => wiersze().length > 0, 30000); }
+      const w = wierszeCv(), obcy = w.find(x => !z.cvWgrane || !naszPlik(tekst(x)));
+      if (w.length === 1 && !obcy) return cvGotowe();
+      obceCv = obcy ? (tekst(obcy).match(PLIK) || [""])[0] : "";
+      if (z.cvDodane && obcy) return "twoje";
+      if (z.proby >= 10) return false;
+      await zapamietaj({ proby: z.proby + 1 });
+      const zbedny = obcy || w[1];
+      if (zbedny) { await kliknij(zbedny.querySelector("a.btn-delete")); await az(() => wierszeCv().length < w.length, 20000); }
+      else if (pole()) { await wgraj(pole); await az(() => wierszeCv().length > 0, 30000); }
       else return false;
       await spokoj();
     }
@@ -111,7 +138,7 @@
       const p = pola[d.nr]; if (!p || twoje.has(nazwaPola(p))) continue;
       const e = $(`[data-apl="${d.nr}"]`);
       try {
-        if (d.rodzaj === "plik") { if (cv === null && e && !e.files.length) await ustawPlik(e); }
+        if (d.rodzaj === "plik") { if (cv === null && e && !e.files.length) await ustawPlik(() => $(`[data-apl="${d.nr}"]`)); }
         else if (d.rodzaj === "zaznacz") { if (!e.checked) e.click(); if (!e.checked) nieudane.push(p.opis); }
         else if (d.rodzaj === "wartosc") {
           if (p.typ === "radio" || p.typ === "lista") { const o = $(`[data-apl="${d.nr}-${d.i}"]`); if (o && !o.checked) o.click(); }
@@ -127,7 +154,8 @@
   async function pracuj() {
     z = await powiedz("zadanie");
     if (!z) return;
-    twoje = new Set(z.twoje);
+    twoje = new Set(z.twoje); plikCv = null; nieZdjete = false;
+    if (/(^|\.)pracuj\.pl$/.test(location.hostname)) z.cvWgrane = z.cvDodane = false;      // odświeżona strona znów ma CV z konta; eRecruiter pamięta wgrane pliki
     let dalej = 0;
     for (;;) {
       await spokoj();
@@ -146,7 +174,7 @@
           await rozwinZgody();
           pola = apl.zbierz();
           const konto = $('[data-test="input-email"], input[name$="tbMail"]');
-          plan = await powiedz("plan", { pola, przyciski: apl.przyciski(), konto: konto ? konto.value.trim() : "" });
+          plan = await powiedz("plan", { pola, przyciski: apl.przyciski(), konto: konto ? konto.value.trim() : "", cv: { true: "właściwe", false: "inne", twoje: "zmienione ręcznie" }[cv] || "" });
           nieudane = await wypelnij(plan, cv);
           await czekaj(400);
           if (apl.zbierz().length === pola.length) break;
@@ -162,7 +190,9 @@
 
       const brak = () => plan.pytania.filter(q => pola[q.nr] && puste(pola[q.nr]));
       for (const q of plan.pytania) { const e = $(`[data-apl="${q.nr}"]`) || $(`[data-apl="${q.nr}-0"]`); const r = e && (widoczny(e) ? e : e.closest("label, fieldset, div")); if (r) { r.style.outline = "3px solid #e0a020"; r.style.outlineOffset = "2px"; } }
-      const napisy = [...brak().map(q => q.opis + (q.wymagane ? "" : " (nieobowiązkowe)")), ...nieudane.map(x => "sprawdź: " + x), ...(cv === false ? [`CV: usuń stare i dodaj plik ${z.plik}`] : [])];
+      const napisy = [...brak().map(q => q.opis + (q.wymagane ? "" : " (nieobowiązkowe)")), ...nieudane.map(x => "sprawdź: " + x), ...(cv === false ? [`CV: ${obceCv ? `w formularzu jest „${obceCv}”. Usuń je i dodaj` : "dodaj"} plik ${z.plik}`] : [])];
+      const sciezka = cv === false || cv === "twoje" ? z.sciezka || "" : "";
+      const uwaga = [cv === "twoje" ? `W formularzu jest teraz CV „${obceCv}”, a nie ${z.plik}. Jeśli to pomyłka, usuń je i dodaj właściwe.` : "", plan.uwaga].filter(Boolean).join(" ");
       const przycisk = nr => nr === null ? null : $(`[data-aplb="${nr}"]`);
       const wyslij = przycisk(plan.wyslij), nastepna = przycisk(plan.dalej), bylo = odcisk();
       if (nastepna && !napisy.length && dalej < 12) {
@@ -173,7 +203,7 @@
       } else {
         const cel = nastepna || wyslij, napis = cel ? tekst(cel) || cel.value : "Wyślij";
         if (wyslij && !nastepna) { wyslij.style.outline = "3px solid #2fa35a"; wyslij.style.outlineOffset = "3px"; if (!napisy.length) wyslij.scrollIntoView({ block: "center" }); }
-        pokaz(napisy.length ? `Resztę wypełniłem. Uzupełnij, a potem kliknij „${napis}”:` : `Gotowe. Sprawdź formularz i kliknij „${napis}”.`, napisy, plan.uwaga);
+        pokaz(napisy.length ? `Resztę wypełniłem. Uzupełnij, a potem kliknij „${napis}”:` : `Gotowe.${cv === true ? ` Dołączone CV: ${z.plik}.` : ""} Sprawdź formularz i kliknij „${napis}”.`, napisy, uwaga, sciezka);
       }
       await zmiana(bylo);
     }

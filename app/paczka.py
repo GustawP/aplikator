@@ -6,7 +6,6 @@ import json
 import logging
 import re
 import threading
-import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +18,7 @@ from .llm import LLM, BladLLM
 from .mastercv import MasterCV
 from .oferta import Oferta
 from .pdf import DRUKARKA, html_cv, strony
+from .text import do_nazwy_pliku, poczatek_cv
 from .text import jezyk as wykryj_jezyk
 
 log = logging.getLogger("aplikator.paczka")
@@ -37,15 +37,9 @@ def oferta_z_bazy(r: dict[str, Any]) -> Oferta:
 UKLADY = [(9.5, 3.2), (9.3, 2.7), (9.0, 2.4)]
 
 
-def _do_nazwy_pliku(x: str) -> str:
-    x = x.translate(str.maketrans({"ł": "l", "Ł": "L"}))
-    x = "".join(c for c in unicodedata.normalize("NFKD", x) if not unicodedata.combining(c))
-    return re.sub(r"[^A-Za-z0-9]+", "_", x).strip("_")[:40].strip("_")
-
-
 def nazwa_pliku(kto: str, firma: str) -> str:
     f = re.sub(r"\b(sp\.? ?z ?o\.? ?o\.?|s\.? ?a\.?|spółka.*|oddział w polsce|sp\.? ?k\.?)(?=\W|$)", "", firma or "", flags=re.I)
-    return "_".join(x for x in ("CV", _do_nazwy_pliku(kto), _do_nazwy_pliku(f)) if x) + ".pdf"
+    return (poczatek_cv(kto) + do_nazwy_pliku(f)).strip("_") + ".pdf"
 
 
 def _limit(r: dict[str, Any]) -> int:

@@ -9,6 +9,7 @@ import pytest
 from app.config import KATALOG
 from app.mastercv import MasterCV
 from app.submit import formularz
+from app.text import ten_plik
 from app.submit.pola import Kontekst
 
 from test_formularz import DANE
@@ -31,16 +32,22 @@ WLASNY = """<main><h1>Formularz aplikacyjny</h1><form novalidate>
 <button type=submit data-test=button-submit>Wyślij formularz</button></form></main>
 <dialog><button type=button data-test=gpui-dialog-closeButton></button>Dodawanie pliku</dialog>
 <script>
-let plik = {nazwa: '20r.pdf', dane: null}, zCv = !%(ma_opcje)s; const cv = document.querySelector('#cv');
+let plik = {nazwa: '%(cv_konta)s', dane: null}, zCv = !%(ma_opcje)s; const cv = document.querySelector('#cv');
 function karta() {
   if (!zCv) { cv.innerHTML = '<button type=button data-test=button-selectedCvPrimaryAction></button>'; return; }
   if (plik) {
-    cv.innerHTML = '<b></b><button type=button>Więcej</button><button type=button data-test=button-selectedCvPrimaryAction>Zobacz CV</button><ul hidden><li><button type=button>Pobierz PDF</button></li><li><button type=button id=usun>Usuń z formularza</button></li></ul>';
-    cv.querySelector('b').textContent = plik.nazwa; cv.querySelectorAll('button')[0].onclick = () => cv.querySelector('ul').hidden = false; cv.querySelector('#usun').onclick = () => { plik = null; karta(); };
+    cv.innerHTML = '<div data-test=container-fileAdded><div><p><b></b></p><p><span>23.10.2026</span></p></div><div><button type=button><span>Więcej</span></button><button type=button data-test=button-selectedCvPrimaryAction><span>Zmień CV</span></button></div></div><ul hidden><li><button type=button>Pobierz PDF</button></li><li><button type=button id=usun>Usuń z formularza</button></li></ul>';
+    cv.querySelector('b').textContent = plik.nazwa.length > %(skrot)s ? plik.nazwa.slice(0, %(skrot)s) + '…' : plik.nazwa; cv.querySelector('[data-test=button-selectedCvPrimaryAction]').onclick = zmien; if (%(bez_usuwania)s) cv.querySelector('#usun').remove(); cv.querySelectorAll('button')[0].%(otwiera)s = () => cv.querySelector('ul').hidden = false; (cv.querySelector('#usun') || {}).onclick = () => { plik = null; karta(); };
   } else {
     cv.innerHTML = '<button type=button data-test=button-filesFromAccount>Wybierz CV z konta</button><label>Wgraj z dysku<input type=file name=cvFilesChooseFileFromDriveInput data-test=input-fileFromDrive></label>';
     cv.querySelector('input').onchange = e => { const f = e.target.files[0]; setTimeout(() => { plik = {nazwa: f.name, dane: f}; karta(); }, 600); };
   }
+}
+// „Zmień CV” pokazuje pliki zapisane na koncie
+function zmien() {
+  const d = document.createElement('dialog');
+  for (const n of ['20r.pdf', 'CV_Jan_Przykladowy_PL.pdf']) { d.insertAdjacentHTML('beforeend', `<p>${n} <button type=button>Zobacz</button><button type=button>Wybierz</button></p>`); d.lastChild.lastChild.onclick = () => { plik = {nazwa: n, dane: null}; d.remove(); karta(); }; }
+  cv.parentElement.append(d); d.showModal();
 }
 document.querySelectorAll('[name=optionalCV]').forEach(r => r.onchange = () => { zCv = document.querySelector('[data-test=radio-withCV]').checked; karta(); });
 karta();
@@ -78,7 +85,11 @@ def erecruiter(pliki, komunikat=WITA):
 
 
 class Portal(BaseHTTPRequestHandler):
-    strona, konto, pliki, odebrane, dziekuje = "wlasny", "moje@konto.pl", [], [], True
+    strona, konto, pliki, odebrane, dziekuje, skrot, bez_usuwania, otwiera, wgrania = "wlasny", "moje@konto.pl", [], [], True, 99, False, "onclick", 0
+
+    @staticmethod
+    def wlasny(opcjonalne=False):
+        return WLASNY % {"opcjonalne": OPCJONALNE if opcjonalne else "", "ma_opcje": "true" if opcjonalne else "false", "konto": Portal.konto, "cv_konta": Portal.pliki[0], "skrot": Portal.skrot, "bez_usuwania": str(Portal.bez_usuwania).lower(), "otwiera": Portal.otwiera}
 
     def odpowiedz(self, tresc):
         self.send_response(200)
@@ -89,7 +100,7 @@ class Portal(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers["Host"].startswith("kariera."):
             return self.odpowiedz(U_FIRMY)
-        self.odpowiedz({"wlasny": lambda: WLASNY % {"opcjonalne": "", "ma_opcje": "false", "konto": Portal.konto}, "opcjonalny": lambda: WLASNY % {"opcjonalne": OPCJONALNE, "ma_opcje": "true", "konto": Portal.konto},
+        self.odpowiedz({"wlasny": lambda: Portal.wlasny(), "opcjonalny": lambda: Portal.wlasny(True),
                         "erecruiter": lambda: erecruiter(Portal.pliki), "firma": lambda: FIRMA}[Portal.strona]())
 
     def do_POST(self):
@@ -102,6 +113,7 @@ class Portal(BaseHTTPRequestHandler):
             del Portal.pliki[int(pole("usun"))]
         elif n := re.search(rb'name="ctl61\$fuCv"; filename="([^"]+)"', cialo):
             Portal.pliki.append(n[1].decode())
+            Portal.wgrania += 1
         if pole("wyslij"):
             Portal.odebrane.append(cialo + b"|PLIKI:" + ",".join(Portal.pliki).encode())
             return self.odpowiedz("<p>Twoja aplikacja została wysłana</p>" if Portal.dziekuje else erecruiter(Portal.pliki, WITA + "<b>Pole wymagane</b>"))
@@ -132,7 +144,7 @@ def wyslij(serwer, cfg, tmp_path, monkeypatch):
     monkeypatch.setattr(formularz, "_czekaj_na_zamkniecie", czekaj)
     pdf = tmp_path / NAZWA
     pdf.write_bytes(b"%PDF-1.4 moje cv")
-    Portal.odebrane, Portal.pliki, Portal.konto, Portal.dziekuje = [], ["20r.pdf"], "moje@konto.pl", True
+    Portal.odebrane, Portal.pliki, Portal.konto, Portal.dziekuje, Portal.skrot, Portal.bez_usuwania, Portal.otwiera, Portal.wgrania = [], ["20r.pdf"], "moje@konto.pl", True, 99, False, "onclick", 0
 
     def zrob(strona, konto="moje@konto.pl", wiadomosc=WIADOMOSC, odpowiedzi=None, **portal):
         Portal.strona = strona
@@ -150,22 +162,36 @@ def pole(cialo, nazwa):
     return m[1].replace("\r\n", "\n") if m else None
 
 
+CV_KONTA = ["20r.pdf", "CV_Jan_Przykladowy_PL.pdf", "CV_Jan_Przykladowy.pdf"]        # nazwa CV z konta może zaczynać się tak samo jak nazwa CV pod ofertę
+
+
+@pytest.mark.parametrize("cv_konta", CV_KONTA)
 @pytest.mark.parametrize("strona", ["wlasny", "opcjonalny"])
-def test_formularz_pracuj_wysyla_cv_z_podgladu(wyslij, strona):
-    w, odebrane, _ = wyslij(strona)
+def test_formularz_pracuj_wysyla_cv_z_podgladu(wyslij, strona, cv_konta):
+    w, odebrane, _ = wyslij(strona, pliki=[cv_konta])
     assert w.stan == "wyslana" and len(odebrane) == 1, w.opis
     t = odebrane[0]
-    assert pole(t, "nazwa_cv") == NAZWA and "moje cv" in t and "20r.pdf" not in t
+    assert pole(t, "nazwa_cv") == NAZWA and "moje cv" in t and cv_konta not in t
     assert pole(t, "phoneNumber") == "000000000" and pole(t, "email") == "moje@konto.pl" and pole(t, "optionalMessage") == "1" and pole(t, "message") == WIADOMOSC
     assert 'name="consents"' in t and re.search(r'name="otherFilesChooseFileFromDriveInput"; filename=""', t)     # zgody zaznaczone, dodatkowe załączniki puste
+
+
+def test_skrocona_nazwa_cv(wyslij):
+    """Portal może uciąć długą nazwę. Liczy się wtedy to, co widać z nazwy firmy, bo „CV_Imię_Nazwisko” ma też CV z konta."""
+    w, odebrane, _ = wyslij("wlasny", pliki=["CV_Jan_Przykladowy_Pracuj_2026.pdf"], skrot=23)
+    assert w.stan == "wyslana" and pole(odebrane[0], "nazwa_cv") == NAZWA, w.opis
+    kto, nazwa = "Jan Przykładowy", "CV_Jan_Przykladowy_Fundacja_Demo.pdf"
+    for napis, jest in [(nazwa + " 25.12.2026", True), ("CV_Jan_Przykladowy_Fundacja_D….pdf", True), ("CV_Jan_Przykladowy_Fund...", True), ("CV_Jan_Przykladowy_...", False), ("CV_Jan_Przyk…", False),
+                        ("CV_Jan_Przykladowy_PL.pdf 23.10.2026", False), ("CV_Jan_Przykladowy.pdf", False), ("CV_Jan_Przykladowy_Fun_2025...", False)]:
+        assert ten_plik(napis, nazwa, kto) is jest, napis
 
 
 def test_erecruiter_wysyla_cv_z_podgladu(wyslij):
     w, odebrane, _ = wyslij("erecruiter")
     assert w.stan == "pytania" and odebrane == [] and [p["tresc"] for p in w.pytania] == ["Proszę określić swoją znajomość programu MS Excel"]
     assert w.pytania[0]["opcje"] == ["Brak", "Podstawowa", "Zaawansowana"]
-    w, odebrane, _ = wyslij("erecruiter", odpowiedzi={w.pytania[0]["klucz"]: "Podstawowa"}, pliki=["20r.pdf", "stare.docx"])
-    assert w.stan == "wyslana" and len(odebrane) == 1, w.opis
+    w, odebrane, _ = wyslij("erecruiter", odpowiedzi={w.pytania[0]["klucz"]: "Podstawowa"}, pliki=["20r.pdf", "CV_Jan_Przykladowy_PL.pdf", NAZWA], wgrania=0)
+    assert w.stan == "wyslana" and len(odebrane) == 1 and Portal.wgrania == 1, w.opis                  # plik o tej samej nazwie został z wcześniejszej próby, więc też jest wymieniony
     t = odebrane[0]
     assert t.endswith("|PLIKI:" + NAZWA)
     oczekiwane = {"ctl33$tbMail": "moje@konto.pl", "ctl33$tbCellPhone": "000000000", "ctl47$lstCountries": "Polska", "ctl47$lstRegions": "mazowieckie", "ctl47$tbCity": "Warszawa", "ctl88$dlstOptions": "C2 - Proficient",

@@ -150,3 +150,21 @@ def skroc(s: str, n: int) -> str:
     if len(s) <= n:
         return s
     return s[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def do_nazwy_pliku(x: str) -> str:
+    x = x.translate(str.maketrans({"ł": "l", "Ł": "L"}))
+    x = "".join(c for c in unicodedata.normalize("NFKD", x) if not unicodedata.combining(c))
+    return re.sub(r"[^A-Za-z0-9]+", "_", x).strip("_")[:40].strip("_")
+
+
+def poczatek_cv(kto: str) -> str:
+    """Od tego zaczyna się nazwa każdego CV z aplikacji i zwykle też nazwa CV zapisanego na koncie w portalu."""
+    return f"CV_{do_nazwy_pliku(kto)}_"
+
+
+def ten_plik(napis: str, nazwa: str, kto: str) -> bool:
+    """Czy napis ze strony mówi o tym pliku. Portal może skrócić długą nazwę, ale wtedy musi być widać początek nazwy firmy,
+    bo samo „CV_Imię_Nazwisko” pasuje też do CV z konta."""
+    od = len(poczatek_cv(kto)) + 4
+    return nazwa in napis or any(len(p) >= od and nazwa.startswith(p) for p in re.findall(r"[^\s…]+(?=…|\.\.\.)", napis))

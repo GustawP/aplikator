@@ -15,7 +15,7 @@ from .config import Config
 from .db import WYSLANE, Baza, ZlaZmiana
 from .filtry import STAZ, Wynik, ocen
 from .llm import LLM, BladLLM
-from .oferta import Oferta, kanoniczny
+from .oferta import Oferta, adres_pracuj, kanoniczny
 from .paczka import oczysc, przepisz, przygotuj
 from .pobieranie import BladPobierania, Pobieracz, PotrzebnaInterwencja
 from .powiadomienia import powiadom
@@ -224,7 +224,7 @@ def _alerty(cfg: Config, baza: Baza) -> list[tuple[str, str, str]]:
     for a in baza.wiele("SELECT * FROM alerty WHERE wczytany=0 ORDER BY czas DESC"):
         swieze.setdefault(kanoniczny(a["url"]), a)          # ten sam link przychodzi w wielu mailach
     kolejno = sorted(swieze.values(), key=lambda a: not STAZ.search(norm(a["tytul"] or "")))
-    return [(a["url"], a["tytul"] or "", a["firma"] or "") for a in kolejno]
+    return [(adres_pracuj(a["url"]) or a["url"], a["tytul"] or "", a["firma"] or "") for a in kolejno]
 
 
 def _zuzyj_alert(baza: Baza, url: str) -> None:
@@ -235,7 +235,7 @@ def _zuzyj_alert(baza: Baza, url: str) -> None:
 
 
 def _oferta_z_adresu(cfg: Config, adres: str, o: Oferta | None = None) -> Oferta:
-    o = o or Oferta(url=adres, tytul="", zrodlo="adresy")
+    o = o or Oferta(url=adres_pracuj(adres) or adres, tytul="", zrodlo="adresy")
     with Pobieracz(cfg) as pob:
         return AlertyMail(cfg, pob).szczegoly(o)
 

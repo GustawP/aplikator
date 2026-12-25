@@ -9,7 +9,7 @@ from typing import Any
 
 from ..config import Config
 from ..db import STATUSY, WYSLANE, Baza, teraz
-from ..oferta import Oferta, kanoniczny, klucz_firmy, klucz_stanowiska, odcisk
+from ..oferta import Oferta, adres_pracuj, kanoniczny, klucz_firmy, klucz_stanowiska, odcisk
 from ..porzadki import polacz_powtorki
 from ..powiadomienia import powiadom
 from ..text import skroc
@@ -77,7 +77,7 @@ def przetworz(baza: Baza, m: Mail, wynik: dict[str, Any]) -> str:
     if r.klasa == "alert":
         with baza.tx() as c:
             for u, t in r.linki:
-                wynik["linki"] += c.execute("INSERT OR IGNORE INTO alerty(url, tytul, firma, czas) VALUES(?,?,?,?)", (kanoniczny(u), t, _firma_alertu(m.nadawca), m.czas)).rowcount
+                wynik["linki"] += c.execute("INSERT OR IGNORE INTO alerty(url, tytul, firma, czas) VALUES(?,?,?,?)", (adres_pracuj(u) or kanoniczny(u), t, _firma_alertu(m.nadawca), m.czas)).rowcount
         _zapisz(baza, m, r, "pominiety")
         return ""
     if r.klasa in ("podsumowanie", "konto", "inne"):
@@ -139,7 +139,7 @@ def _zapisz(baza: Baza, m: Mail, r: Rozpoznanie, stan: str, oid: int | None = No
 def _dodaj_z_maila(baza: Baza, m: Mail, r: Rozpoznanie) -> int:
     """Aplikacja wysłana poza tą aplikacją: tworzy pozycję, żeby nie proponować jej drugi raz."""
     if r.portal_id:
-        url, zr = f"https://www.pracuj.pl/praca/oferta,{r.portal_id}", "pracuj"
+        url, zr = adres_pracuj(f"https://www.pracuj.pl/praca/oferta,{r.portal_id}"), "pracuj"
     else:
         f, s = klucz_firmy(r.firma).replace(" ", "-") or "firma", klucz_stanowiska(r.stanowisko).replace(" ", "-") or "aplikacja"
         url, zr = f"https://poczta.lokalnie/{f}/{s}", "poczta"

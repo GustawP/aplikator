@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.oferta import Oferta, kanoniczny
+from app.oferta import Oferta, adres_pracuj, kanoniczny
 from app.pobieranie import BladPobierania
 from app.sources import wszystkie
 from app.sources.baza import jsonld, uzupelnij_z_html
@@ -129,6 +129,10 @@ def test_facebook_odroznia_ogloszenie_od_szukajacego():
 def test_adres_kanoniczny():
     assert kanoniczny("https://pl.linkedin.com/jobs/view/junior-it-at-ricoh-4496283552?position=1&trackingId=x") == "https://www.linkedin.com/jobs/view/4496283552"
     assert kanoniczny("https://www.pracuj.pl/praca/a-b-warszawa,oferta,1005287504?sug=list_top&s=1") == "https://www.pracuj.pl/praca/oferta,1005287504"
+    # pod samym numerem Pracuj.pl pokazuje ogólną listę, więc do otwierania służy adres z napisem przed numerem
+    assert adres_pracuj("https://pracuj.pl/praca/a-b-warszawa,oferta,1005287504?sendid=x&utm_source=y") == "https://www.pracuj.pl/praca/a-b-warszawa,oferta,1005287504"
+    assert adres_pracuj(kanoniczny("https://www.pracuj.pl/praca/a-b-warszawa,oferta,1005287504")) == "https://www.pracuj.pl/praca/x,oferta,1005287504"
+    assert adres_pracuj("https://firma.pl/praca/oferta,1005287504") == adres_pracuj("https://www.pracuj.pl/praca/warszawa;wp") == adres_pracuj("") == ""
 
 
 def _poz(slug, poziom, umowa, tryb="office", miasto="Warszawa"):

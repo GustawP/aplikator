@@ -6,6 +6,7 @@ import socket
 import threading
 import time
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 import uvicorn
@@ -15,7 +16,7 @@ from app.config import KATALOG
 from app.submit import przekazanie, wysylka
 from app.web.serwer import utworz
 
-from test_pracuj_formularze import FIRMA, OPCJONALNE, U_FIRMY, WLASNY, Portal, erecruiter, pole
+from test_pracuj_formularze import FIRMA, U_FIRMY, Portal, erecruiter, pole
 
 NUMER = "1005238447"
 ADRES = f"http://www.pracuj.pl/aplikuj/stazysta-it-warszawa,oferta,{NUMER}"
@@ -41,7 +42,7 @@ class Witryny(Portal):
             return self.odpowiedz(erecruiter(Portal.pliki))
         if host.startswith("kariera."):
             return self.odpowiedz(KROKI if self.path == "/kroki" else U_FIRMY)
-        return self.odpowiedz({"wlasny": WLASNY % {"opcjonalne": "", "ma_opcje": "false", "konto": Portal.konto}, "opcjonalny": WLASNY % {"opcjonalne": OPCJONALNE, "ma_opcje": "true", "konto": Portal.konto},
+        return self.odpowiedz({"wlasny": Portal.wlasny(), "opcjonalny": Portal.wlasny(True),
                                "firma": FIRMA, "sprawdzanie": SPRAWDZANIE}.get(Portal.strona, "<h1>Oferty pracy</h1><input name=szukaj placeholder='Miejscowość'>"))
 
 
@@ -62,7 +63,7 @@ def swiat(witryny, cfg, baza, w_bazie, tmp_path, monkeypatch):
         port = g.getsockname()[1]
     monkeypatch.setattr(type(cfg), "port", property(lambda s: port))
     monkeypatch.setattr(przekazanie, "_ZADANIA", {})
-    Portal.odebrane, Portal.pliki, Portal.konto, Portal.dziekuje, Portal.strona = [], ["20r.pdf"], cfg.env("GMAIL_ADRES"), True, "wlasny"
+    Portal.odebrane, Portal.pliki, Portal.konto, Portal.dziekuje, Portal.strona, Portal.skrot, Portal.bez_usuwania, Portal.otwiera, Portal.wgrania = [], ["20r.pdf"], cfg.env("GMAIL_ADRES"), True, "wlasny", 99, False, "onclick", 0
     serwer = uvicorn.Server(uvicorn.Config(utworz(cfg, baza, z_harmonogramem=False), host="127.0.0.1", port=port, log_level="error"))
     threading.Thread(target=serwer.run, daemon=True).start()
 
@@ -121,34 +122,66 @@ def swiat(witryny, cfg, baza, w_bazie, tmp_path, monkeypatch):
     serwer.should_exit = True
 
 
-@pytest.mark.parametrize("strona", ["wlasny", "opcjonalny"])
-def test_formularz_pracuj_wypelnia_pomocnik_a_wysyla_czlowiek(swiat, cfg, baza, strona):
-    Portal.strona = strona
+@pytest.mark.parametrize("strona, cv_konta", [("wlasny", "20r.pdf"), ("wlasny", "CV_Jan_Przykladowy_PL.pdf"), ("opcjonalny", "CV_Jan_Przykladowy.pdf")])
+def test_formularz_pracuj_wypelnia_pomocnik_a_wysyla_czlowiek(swiat, cfg, baza, strona, cv_konta):
+    Portal.strona, Portal.pliki = strona, [cv_konta]
     f = swiat.wyslij()
     assert "Gotowe" in swiat.mowi(f, "Gotowe") and swiat.ctx.pages[0].evaluate("document.documentElement.dataset.pomocnik") == przekazanie.wersja_pomocnika()
     p = baza.paczka(swiat.oid)
     assert f.input_value("[name=phoneNumber]") == "000000000" and f.input_value("[name=message]") == p["wiadomosc"] and f.is_checked("[name=consents]") and f.input_value("[name=email]") == cfg.env("GMAIL_ADRES")
-    assert p["pdf"].rsplit("/", 1)[-1] in f.inner_text("#cv") and "20r.pdf" not in f.inner_text("body")
+    assert p["pdf"].rsplit("/", 1)[-1] in f.inner_text("#cv") and cv_konta not in f.inner_text("body")
     time.sleep(1.5)
     assert Portal.odebrane == [] and baza.oferta(swiat.oid)["status"] == "do_recznego"                 # bez Twojego kliknięcia nic nie wychodzi
     f.get_by_role("button", name="Wyślij formularz").click()
     assert swiat.status("wyslana"), baza.historia(swiat.oid)
     [t] = Portal.odebrane
-    assert (cfg.dane_dir / p["pdf"]).read_bytes()[:400] in t and b"20r.pdf" not in t and pole(t.decode("latin-1"), "optionalMessage") == "1"
+    assert (cfg.dane_dir / p["pdf"]).read_bytes()[:400] in t and cv_konta.encode() not in t and pole(t.decode("latin-1"), "optionalMessage") == "1"
     assert "Wysłane" in swiat.mowi(f, "Wysłane") and "wyslana" in baza.historia(swiat.oid)[-1]["opis"] and not przekazanie._ZADANIA
 
 
 def test_erecruiter_przezywa_przeladowania_i_zostawia_pytanie(swiat, baza):
     """Stary eRecruiter przeładowuje stronę po każdym pliku. Pytania o Excela nie ma w CV, więc zostaje dla człowieka."""
-    Portal.strona, Portal.pliki = "erecruiter", ["20r.pdf", "stare.docx"]
+    Portal.strona, Portal.pliki = "erecruiter", ["CV_Jan_Przykladowy_PL.pdf", "stare.docx", "CV_Jan_Przykladowy_Przyklad.pdf"]      # ostatni ma nazwę jak nasz, ale to plik z wcześniejszej próby
     f = swiat.wyslij()
     t = swiat.mowi(f, "Uzupełnij", 60)
-    assert "MS Excel" in t and "Wyślij" in t and Portal.odebrane == [] and [x for x in Portal.pliki] == [baza.paczka(swiat.oid)["pdf"].rsplit("/", 1)[-1]]
+    assert "MS Excel" in t and "Wyślij" in t and Portal.odebrane == [] and Portal.pliki == ["CV_Jan_Przykladowy_Przyklad.pdf"] == [baza.paczka(swiat.oid)["pdf"].rsplit("/", 1)[-1]] and Portal.wgrania == 1
     assert f.is_checked('[name="ctl00$cbxConsent"]') and f.is_checked('[name="ctl01$cbxConsent"]') and f.input_value('[name="ctl47$tbCity"]') == "Warszawa" and f.input_value('[name="ctl33$tbCellPhone"]') == "000000000"
     f.evaluate("document.querySelector('.multiSelectContent').style.display = 'block'")
     f.locator('[name="ctl89$lstOptions$1"]').check()
     f.locator('input[value="Wyślij"]').click()
     assert swiat.status("wyslana") and len(Portal.odebrane) == 1
+
+
+def test_skrocona_nazwa_cv_w_formularzu(swiat, baza):
+    Portal.pliki, Portal.skrot, Portal.otwiera = ["CV_Jan_Przykladowy_Pracuj_2026.pdf"], 25, "onpointerdown"            # a menu „Więcej” nie reaguje na samo kliknięcie z kodu
+    f = swiat.wyslij()
+    assert "Dołączone CV: " + baza.paczka(swiat.oid)["pdf"].rsplit("/", 1)[-1] in swiat.mowi(f, "Gotowe") and "Pracuj" not in f.inner_text("#cv")
+
+
+def test_cv_wybrane_przez_ciebie_zostaje(swiat, baza):
+    """„Zmień CV” na stronie to Twoja decyzja: pomocnik jej nie cofa, tylko mówi, że w formularzu jest inny plik."""
+    f = swiat.wyslij()
+    swiat.mowi(f, "Gotowe")
+    f.get_by_role("button", name="Zmień CV").click()
+    f.locator("dialog[open] p", has_text="CV_Jan_Przykladowy_PL.pdf").get_by_role("button", name="Wybierz").click()
+    t = swiat.mowi(f, "jest teraz CV")
+    assert "CV_Jan_Przykladowy_PL.pdf" in t and baza.paczka(swiat.oid)["pdf"].rsplit("/", 1)[-1] in t and "Kopiuj ścieżkę do CV" in t
+    time.sleep(2)
+    assert "CV_Jan_Przykladowy_PL.pdf" in f.inner_text("#cv")
+    f.reload()                                                                                          # po odświeżeniu formularz znów ma CV z konta
+    assert "Dołączone CV: " + baza.paczka(swiat.oid)["pdf"].rsplit("/", 1)[-1] in swiat.mowi(f, "Gotowe") and "Przyklad.pdf" in f.inner_text("#cv")
+
+
+def test_gdy_cv_nie_da_sie_podmienic_mowi_o_tym(swiat, baza):
+    """Lepiej powiedzieć, że w formularzu jest złe CV, niż uznać je za właściwe."""
+    Portal.pliki, Portal.bez_usuwania = ["CV_Jan_Przykladowy_PL.pdf"], True
+    f = swiat.wyslij()
+    t, nazwa = swiat.mowi(f, "Uzupełnij", 45), baza.paczka(swiat.oid)["pdf"].rsplit("/", 1)[-1]
+    assert "w formularzu jest „CV_Jan_Przykladowy_PL.pdf”" in t and nazwa in t and "Gotowe" not in t and Portal.odebrane == []
+    sciezka = next(w for w in t.split("\n") if w.endswith(nazwa) and "wyslane" in w)                 # wystarczy wkleić ją w oknie wyboru pliku
+    assert Path(sciezka).read_bytes()[:4] == b"%PDF"
+    f.evaluate("() => { plik = null; karta(); }")                                                       # gdy zdejmiesz stare CV ręcznie, właściwe dodaje już pomocnik
+    assert "Dołączone CV: " + nazwa in swiat.mowi(f, "Gotowe") and nazwa in f.inner_text("#cv")
 
 
 def test_strona_firmy_po_kliknieciu_ikony(swiat):

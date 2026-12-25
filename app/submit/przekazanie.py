@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 from ..config import KATALOG, Config
 from ..db import WYSLANE, Baza
-from ..text import czysc, norm, skroc
+from ..text import czysc, norm, poczatek_cv, skroc
 from .formularz import ADRES_POTWIERDZENIA, DALEJ, POTWIERDZENIE, WYSLIJ, zapisz_budowe
 from .pola import Kontekst, Pole, decyduj
 
@@ -91,10 +91,10 @@ def znajdz(adres: str, oid: int | None = None, reczna: bool = False) -> Zadanie 
 
 
 def opis(z: Zadanie) -> dict[str, Any]:
-    return {"oid": z.oid, "tytul": z.tytul, "firma": z.firma, "plik": z.pdf.name, "potwierdzenie": POTWIERDZENIE.pattern, "adres_potwierdzenia": ADRES_POTWIERDZENIA.pattern}
+    return {"oid": z.oid, "tytul": z.tytul, "firma": z.firma, "plik": z.pdf.name, "plik_od": len(poczatek_cv(z.kontekst.master.kto)) + 4, "sciezka": str(z.pdf), "potwierdzenie": POTWIERDZENIE.pattern, "adres_potwierdzenia": ADRES_POTWIERDZENIA.pattern}
 
 
-def plan(cfg: Config, z: Zadanie, adres: str, pola: list[dict[str, Any]], przyciski: list[dict[str, Any]], konto: str = "") -> dict[str, Any]:
+def plan(cfg: Config, z: Zadanie, adres: str, pola: list[dict[str, Any]], przyciski: list[dict[str, Any]], konto: str = "", cv: str = "") -> dict[str, Any]:
     """Co wpisać w pola na tej stronie. Te same reguły, co przy wysyłaniu przez aplikację."""
     host = urlsplit(adres).hostname or ""
     portal = _w(host, "pracuj.pl") or _w(host, "erecruiter.pl")
@@ -113,7 +113,7 @@ def plan(cfg: Config, z: Zadanie, adres: str, pola: list[dict[str, Any]], przyci
     znajdz_przycisk = lambda wzor, kolejnosc: next((b["nr"] for b in kolejnosc if wzor.match(norm(b["tekst"]))), None)
     krok = zapisz_budowe(cfg, z.nazwa, z.kroki, adres, decyzje, przyciski)
     if krok:
-        log.info("Pomocnik: strona %s formularza oferty %s, pytań: %s", len(z.kroki), z.oid, len(pytania))
+        log.info("Pomocnik: strona %s formularza oferty %s, pytań: %s%s", len(z.kroki), z.oid, len(pytania), f", CV: {cv}" if cv else "")
     inne = z.kontekst.pracuj and konto and z.kontekst.konto and konto.lower() != z.kontekst.konto.lower()
     return {"pola": wynik, "pytania": pytania, "dalej": znajdz_przycisk(DALEJ, przyciski), "wyslij": znajdz_przycisk(WYSLIJ, list(reversed(przyciski))),
             "firma": any(norm(b["tekst"]) == "kontynuuj aplikowanie" for b in przyciski),

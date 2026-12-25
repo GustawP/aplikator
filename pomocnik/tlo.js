@@ -15,7 +15,7 @@ async function pytaj(co, dane) {
 const klucz = id => "karta" + id;
 const karta = async id => (await chrome.storage.session.get(klucz(id)))[klucz(id)] || null;
 const zapisz = (id, dane) => chrome.storage.session.set({ [klucz(id)]: dane });
-const nowaKarta = (oid, reczna) => ({ oid, reczna, twoje: [], wypelniona: false, proby: 0 });
+const nowaKarta = (oid, reczna) => ({ oid, reczna, twoje: [], wypelniona: false, proby: 0, cvWgrane: false, cvDodane: false });
 
 async function obsluz(w, nadawca) {
   if (w.typ === "jestem") {                                   // strona Aplikatora: przy okazji wczytuje nową wersję dodatku z dysku
@@ -41,7 +41,7 @@ async function obsluz(w, nadawca) {
   }
   if (!k) return null;
   if (w.typ === "stan") { await zapisz(id, { ...k, ...w.stan }); return true; }
-  if (w.typ === "plan") return pytaj("plan", { oid: k.oid, adres: w.adres, pola: w.pola, przyciski: w.przyciski, konto: w.konto });
+  if (w.typ === "plan") return pytaj("plan", { oid: k.oid, adres: w.adres, pola: w.pola, przyciski: w.przyciski, konto: w.konto, cv: w.cv || "" });
   if (w.typ === "plik") return pytaj("plik", { oid: k.oid });
   if (w.typ === "wyslana") {
     const r = await pytaj("wyslana", { oid: k.oid, dowod: w.dowod });
