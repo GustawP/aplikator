@@ -37,6 +37,14 @@ def test_znane_pola(pole, oczekiwane):
         assert "brak" not in d.wartosc.lower()
 
 
+@pytest.mark.parametrize("opis,przyjmuje,rodzaj", [
+    ("Upload profile image", "", "pomin"), ("Twoje zdjęcie", "", "pomin"), ("Attachment", "image/png, image/jpeg", "pomin"), ("Attachment", ".jpg,.png", "pomin"),
+    ("Resume", ".pdf,.doc,.docx", "plik"), ("CV (image or PDF)", "image/*,.pdf", "plik"), ("Załącz plik", "", "plik"),
+])
+def test_cv_nie_trafia_do_pola_na_zdjecie(opis, przyjmuje, rodzaj):
+    assert decyduj(Pole(nr=0, typ="file", opis=opis, podpowiedz=przyjmuje), kontekst()).rodzaj == rodzaj
+
+
 @pytest.mark.parametrize("opis,typ,opcje", [
     ("Oczekiwania finansowe brutto", "text", []), ("Czy posiadasz orzeczenie o niepełnosprawności?", "radio", ["Tak", "Nie"]), ("Obywatelstwo", "text", []), ("Data urodzenia", "date", []),
     ("Dlaczego chcesz u nas pracować?", "textarea", []), ("Doświadczenie w spawaniu", "select", ["brak doświadczenia", "do 1 roku", "1-2 lata"]), ("Czy masz pozwolenie na pracę?", "radio", ["Tak", "Nie"]),

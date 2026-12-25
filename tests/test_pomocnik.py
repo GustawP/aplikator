@@ -76,18 +76,26 @@ def swiat(witryny, cfg, baza, w_bazie, tmp_path, monkeypatch):
     (dodatek / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
 
     class S:
+        adres, folder = f"http://127.0.0.1:{port}/", dodatek
         oid = w_bazie(aplikuj={"rodzaj": "pracuj", "adres": ADRES}, url=f"https://www.pracuj.pl/praca/x,oferta,{NUMER}", portal_id=NUMER)
 
         def wyslij(self):
             """Dwa kliknięcia „Wyślij”: pierwsze otwiera podgląd, drugie zatwierdza to, co widać."""
             s = self.ctx.pages[0]
-            s.goto(f"http://127.0.0.1:{port}/")
+            s.goto(self.adres)
             s.get_by_role("button", name="Wyślij", exact=True).first.click()
             s.get_by_role("heading", name="Co zostanie wysłane").wait_for()
             with self.ctx.expect_page() as nowa:
                 s.get_by_role("button", name="Wyślij", exact=True).first.click()
             nowa.value.wait_for_load_state()
             return nowa.value
+
+        def tryb_dewelopera(self):
+            """Tak jak w przeglądarce, do której dodatek trafił przyciskiem „Załaduj rozpakowane”. Bez tego Chrome po przeładowaniu go wyłącza."""
+            p = self.ctx.new_page()
+            p.goto("chrome://extensions")
+            p.evaluate("chrome.developerPrivate.updateProfileConfiguration({inDeveloperMode: true})")
+            p.close()
 
         def ikona(self, strona):
             self.ctx.service_workers[0].evaluate("async u => { const [t] = (await chrome.tabs.query({})).filter(t => t.url === u); chrome.action.onClicked.dispatch(t); }", strona.url)
@@ -182,6 +190,41 @@ def test_gdy_cv_nie_da_sie_podmienic_mowi_o_tym(swiat, baza):
     assert Path(sciezka).read_bytes()[:4] == b"%PDF"
     f.evaluate("() => { plik = null; karta(); }")                                                       # gdy zdejmiesz stare CV ręcznie, właściwe dodaje już pomocnik
     assert "Dołączone CV: " + nazwa in swiat.mowi(f, "Gotowe") and nazwa in f.inner_text("#cv")
+
+
+def test_pomocnik_sam_wczytuje_nowa_wersje(swiat, monkeypatch):
+    """Dodatek dowiaduje się o nowej wersji od strony Aplikatora, więc musi się jej zgłaszać po każdym odświeżeniu, a nie tylko zaraz po dodaniu."""
+    s, nowa = swiat.ctx.pages[0], "99.0.0"
+
+    def widzi(wersja):
+        for _ in range(100):
+            if s.evaluate("document.documentElement.dataset.pomocnik") == wersja:
+                return True
+            time.sleep(0.1)
+        return False
+    swiat.tryb_dewelopera()
+    time.sleep(3)                       # dodatek jest w przeglądarce od dawna
+    for _ in range(2):
+        s.goto(swiat.adres)
+        assert widzi(przekazanie.wersja_pomocnika())
+    m = json.loads((swiat.folder / "manifest.json").read_text(encoding="utf-8"))
+    (swiat.folder / "manifest.json").write_text(json.dumps(m | {"version": nowa}), encoding="utf-8")
+    js = (swiat.folder / "pomocnik.js").read_text(encoding="utf-8")
+    (swiat.folder / "pomocnik.js").write_text(js.replace(" Dołączone CV: ", " Nowa wersja dołączyła CV: "), encoding="utf-8")
+    monkeypatch.setattr(przekazanie, "wersja_pomocnika", lambda: nowa)
+    s.reload()
+    assert widzi(nowa) and "Nowa wersja dołączyła CV: CV_Jan_Przykladowy" in swiat.mowi(swiat.wyslij(), "Gotowe")
+    assert len(swiat.ctx.pages) == 2    # formularz otwiera tylko najnowsza kopia dodatku
+
+
+def test_stary_pomocnik_nie_wypelnia_po_cichu(swiat, monkeypatch):
+    """Dodatek wczytany z innego folderu zostaje przy swojej wersji. Formularza nie wypełnia, mówi, co zrobić, i nie przeładowuje się w kółko."""
+    swiat.tryb_dewelopera()
+    monkeypatch.setattr(przekazanie, "wersja_pomocnika", lambda: "99.0.0")
+    swiat.ctx.pages[0].goto(swiat.adres)
+    time.sleep(3)
+    f = swiat.wyslij()
+    assert "chrome://extensions" in swiat.mowi(f, "stara wersja pomocnika") and f.input_value("[name=message]") == "" and Portal.odebrane == []
 
 
 def test_strona_firmy_po_kliknieciu_ikony(swiat):

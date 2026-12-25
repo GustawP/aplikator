@@ -71,7 +71,7 @@ python -m playwright install chromium
 python -m pytest
 ```
 
-The suite has 347 tests. The most useful ones are end to end: they open a real Chromium with the extension installed and go through local copies of the application forms, including multi-page forms, forms that reload after every answer, a human check and a form that never confirms. No test contacts a real portal.
+The suite has 356 tests. The most useful ones are end to end: they open a real Chromium with the extension installed and go through local copies of the application forms, including multi-page forms, forms that reload after every answer, a human check and a form that never confirms. No test contacts a real portal.
 
 ## Known limitations
 

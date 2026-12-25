@@ -77,7 +77,7 @@ Zamiast hasła aplikacji możesz użyć Gmail API tylko do odczytu: w Google Clo
 2. Kliknij „Załaduj rozpakowane” i wybierz folder `pomocnik` z folderu aplikacji.
 3. Wróć na stronę aplikacji. W „Połączeniach” zobaczysz, że pomocnik działa.
 
-Łączy się tylko z aplikacją na tym komputerze. Działa na stronach aplikowania Pracuj.pl i w eRecruiterze, a gdzie indziej dopiero po kliknięciu ikony. Po aktualizacji aplikacji odświeża się sam. Bez pomocnika też wyślesz: wiadomość i ścieżkę do CV skopiujesz z „Do formularza” przy ofercie.
+Łączy się tylko z aplikacją na tym komputerze. Działa na stronach aplikowania Pracuj.pl i w eRecruiterze, a gdzie indziej dopiero po kliknięciu ikony. Po aktualizacji aplikacji wczytuje nową wersję sam, gdy odświeżysz stronę Aplikatora. Gdyby tego nie zrobił, powie o tym przy formularzu: kliknij wtedy przy nim strzałkę odświeżania na `chrome://extensions`. Bez pomocnika też wyślesz: wiadomość i ścieżkę do CV skopiujesz z „Do formularza” przy ofercie.
 
 ## CV
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Aplikator: pomocnik formularzy",
-  "version": "1.7.1",
+  "version": "1.7.3",
   "description": "Wypełnia formularz oferty, przy której kliknąłeś „Wyślij” w Aplikatorze. Przycisku wysyłającego nie klika.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw8UTwGAEvaHQl0ez0o4arnjpnCoDksKYS4j6NUCH2gGaRYGrtqVQCqpOZn4gJF555ZkNQy2q+gyap9xZQTBFwyPa09RTGuk/MVc0xj3ch6KdB5Vex7Dpelp3rt3cxZV7MyBY+R37OhV/k8oZPiY2yi75pKoCaItZmIp5m/wzD2mJM0NBil3ZzUdmC0V7aTPnzosNPEpaQP9ZsAj14kIbEa6I44O1WabE3hIqooXZZDmosoVsM5s0BOiJFU4JJH8lZCls00/PrLE2nS4t0UDRzhGrHSukduXo3jfHSCXX5FWNdBOxBM7r3UTGPFbzrYQgtpVwa5ILuQnp+qxHS+bpuwIDAQAB",
   "minimum_chrome_version": "120",
@@ -30,6 +30,15 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "znak.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "action": {

@@ -17,10 +17,18 @@ const karta = async id => (await chrome.storage.session.get(klucz(id)))[klucz(id
 const zapisz = (id, dane) => chrome.storage.session.set({ [klucz(id)]: dane });
 const nowaKarta = (oid, reczna) => ({ oid, reczna, twoje: [], wypelniona: false, proby: 0, cvWgrane: false, cvDodane: false });
 
+// Wczytuje z dysku nową wersję dodatku. Najwyżej raz na 10 minut: dodatek dodany z innego folderu i tak zostałby przy swojej
+async function odswiez(nowa) {
+  const { proba } = await chrome.storage.local.get("proba");
+  if (proba && proba.nowa === nowa && Date.now() - proba.czas < 600000) return;
+  await chrome.storage.local.set({ proba: { nowa, czas: Date.now() } });
+  setTimeout(() => chrome.runtime.reload(), 200);
+}
+
 async function obsluz(w, nadawca) {
   if (w.typ === "jestem") {                                   // strona Aplikatora: przy okazji wczytuje nową wersję dodatku z dysku
     const r = await pytaj("jestem", { wersja: WERSJA });
-    if (r.wersja !== WERSJA) setTimeout(() => chrome.runtime.reload(), 200);
+    if (r.wersja !== WERSJA) await odswiez(r.wersja);
     return { wersja: WERSJA };
   }
   if (w.typ === "otworz") {                                   // „Wyślij” w Aplikatorze: ta karta należy do tej oferty, także po przekierowaniu na inny portal

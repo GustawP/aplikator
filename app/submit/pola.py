@@ -88,8 +88,10 @@ def decyduj(p: Pole, k: Kontekst) -> Decyzja:
             return Decyzja("pomin")
         if re.search(r"list motyw|cover letter|motivation", razem) and not re.search(r"\bcv\b|zyciorys|resume", razem):
             return Decyzja("pytanie") if p.wymagane else Decyzja("pomin")
-        if re.search(r"zdjeci|photo|portfolio|dyplom|certyfikat|swiadectw|inne dokument|other doc|additional", razem) and not re.search(r"\bcv\b|resume", razem):
+        if re.search(r"zdjeci|fotograf|photo|\b(image|picture|avatar|headshot)\b|portfolio|dyplom|certyfikat|swiadectw|inne dokument|other doc|additional", razem) and not re.search(r"\bcv\b|resume", razem):
             return Decyzja("pytanie") if p.wymagane else Decyzja("pomin")
+        if re.fullmatch(r"(\s*(image/[\w.*+-]+|\.(jpe?g|png|gif|webp|bmp|heic|svg))\s*,?)+", p.podpowiedz.lower()):
+            return Decyzja("pytanie") if p.wymagane else Decyzja("pomin")        # pole przyjmuje tylko obrazki
         return Decyzja("plik")
 
     # 3. Zgody. Zaznaczam je wszystkie oprócz marketingowych, chyba że w config.yaml jest inaczej

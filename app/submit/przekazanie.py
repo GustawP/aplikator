@@ -39,6 +39,7 @@ class Zadanie:
     od: float = field(default_factory=time.monotonic)
     nazwa: str = field(default_factory=lambda: f"{datetime.now():%Y%m%d_%H%M%S}")
     kroki: list[dict[str, Any]] = field(default_factory=list)
+    pomocnik: str = ""                  # wersja dodatku, który ostatnio pytał o tę ofertę
 
 
 _ZADANIA: dict[int, Zadanie] = {}

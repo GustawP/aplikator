@@ -48,7 +48,7 @@ globalThis.apl = {
         const r = radia[k]; e.setAttribute('data-apl', r.nr + '-' + r.opcje.length); r.opcje.push(et || e.value); r.wymagane = r.wymagane || wym(e, r.opis); if (e.checked) r.wartosc = et || e.value; continue;
       }
       e.setAttribute('data-apl', String(n));
-      const p = {nr: n++, typ, opis: et, nazwa: [e.name, e.id, e.autocomplete].filter(Boolean).join(' '), wymagane: wym(e, et), opcje: [], wartosc: typ === 'checkbox' ? (e.checked ? 'tak' : '') : (e.value || ''), podpowiedz: e.placeholder || '', maks: e.maxLength > 0 ? e.maxLength : 0};
+      const p = {nr: n++, typ, opis: et, nazwa: [e.name, e.id, e.autocomplete].filter(Boolean).join(' '), wymagane: wym(e, et), opcje: [], wartosc: typ === 'checkbox' ? (e.checked ? 'tak' : '') : (e.value || ''), podpowiedz: e.placeholder || (typ === 'file' ? e.accept : '') || '', maks: e.maxLength > 0 ? e.maxLength : 0};
       if (typ === 'select') { p.opcje = [...e.options].filter(o => o.value && !o.disabled).map(o => tekst(o)); if (!e.value) p.wartosc = ''; }
       wyn.push(p);
     }

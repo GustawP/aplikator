@@ -296,10 +296,15 @@ def utworz(cfg: Config, baza: Baza, z_harmonogramem: bool = True) -> FastAPI:
             return {"wersja": przekazanie.wersja_pomocnika()}
         z = przekazanie.znajdz(d.adres, d.oid, d.reczna)
         if co == "zadanie":
+            if z:
+                z.pomocnik = d.wersja
             return przekazanie.opis(z) if z else None
         if not z:
             raise ZlaZmiana("Ta oferta nie czeka już na wysłanie. Kliknij przy niej „Wyślij” jeszcze raz")
         if co == "plan":
+            if z.pomocnik and z.pomocnik != przekazanie.wersja_pomocnika():          # stara wersja mogłaby np. zostawić w formularzu złe CV
+                log.warning("Pomocnik w przeglądarce ma wersję %s zamiast %s, więc nie wypełnia oferty %s", z.pomocnik, przekazanie.wersja_pomocnika(), z.oid)
+                raise ZlaZmiana("w przeglądarce działa stara wersja pomocnika. Wejdź na chrome://extensions, kliknij strzałkę odświeżania przy „Aplikator: pomocnik formularzy”, a potem odśwież tę stronę")
             return przekazanie.plan(cfg, z, d.adres, d.pola, d.przyciski, d.konto, d.cv)
         if co == "plik":
             return przekazanie.plik(z)

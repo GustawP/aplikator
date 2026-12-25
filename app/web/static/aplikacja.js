@@ -132,7 +132,7 @@ function lacza(st) {
     const a = await api("/autostart", { wlacz: !st.autostart.wlaczony });
     dymek(a.wlaczony ? "Aplikacja będzie startować razem z Windowsem, w zminimalizowanym oknie" : "Aplikacja nie będzie już startować razem z Windowsem"); await odswiezStan();
   }) }, st.autostart.wlaczony ? "Wyłącz" : "Włącz"));
-  if (st.pomocnik) para("Pomocnik w przeglądarce", POMOCNIK() ? `Działa, wersja ${POMOCNIK()}` : "Nie ma go w tej przeglądarce. ", POMOCNIK() ? "" : h("button", { type: "button", onclick: jakDodac }, "Jak go dodać"));
+  if (st.pomocnik) para("Pomocnik w przeglądarce", POMOCNIK() ? `Działa, wersja ${POMOCNIK()}${POMOCNIK() === st.pomocnik.wersja ? "" : `. W folderze jest nowsza (${st.pomocnik.wersja}): wejdź na chrome://extensions i kliknij przy nim strzałkę odświeżania`}` : "Nie ma go w tej przeglądarce. ", POMOCNIK() ? "" : h("button", { type: "button", onclick: jakDodac }, "Jak go dodać"));
   if (p.gotowa) para("Poczta", ost.poczta ? `Sprawdzona: ${data(ost.poczta.koniec, true)}. ` : "Podłączona. ", h("button", { type: "button", onclick: probuj(sprawdzPoczte) }, "Sprawdź teraz"));
   else if (p.gmail_api) para("Poczta", "Niepołączona. ", h("a", { href: "/gmail/polacz" }, "Połącz Gmail"));
   else para("Poczta", "Niepodłączona. Wpisz GMAIL_HASLO_APLIKACJI w pliku .env");
@@ -351,7 +351,7 @@ function podglad(e, o, x, f, hist, pytania, p) {
         h("div", { class: "blok" }, h("label", { for: "w" + o.id }, "Wiadomość ", p.autorzy ? znaczek(p.autorzy.wiadomosc, p.autorzy) : null), tresc, p.limit ? licznik : null,
           p.nowe_w_wiadomosci.length ? h("p", { class: "legenda" }, "Słowa spoza Master CV: ", p.nowe_w_wiadomosci.map((w, i) => [i ? ", " : "", h("mark", {}, w)])) : null),
         p.braki.length ? h("div", { class: "blok" }, h("h3", {}, "W ogłoszeniu, a nie ma w Twoim CV"), h("p", { class: "legenda", style: "margin:0 0 .4rem" }, "„Znam to” dopisuje umiejętność do CV. „Chcę się nauczyć” wspomina o niej w wiadomości."), p.braki.map(n => h("div", { class: "umiejetnosc" }, h("b", {}, n), h("span", {}, umiej(e, o, n, "znam", "Znam to"), " ", umiej(e, o, n, "ucze_sie", "Chcę się nauczyć"))))) : null,
-        f.sposob.tryb === "przegladarka" || o.status === "do_recznego" ? h("div", { class: "blok" }, h("h3", {}, "Do formularza"), h("p", { class: "legenda", style: "margin:0 0 .5rem" }, POMOCNIK() ? "Pomocnik wpisze wszystko sam. Gdyby czegoś zabrakło, skopiuj to stąd." : "Skopiuj i wklej w formularzu. W oknie wyboru pliku wklej ścieżkę do CV w polu „Nazwa pliku”."),
+        f.sposob.tryb === "przegladarka" || o.status === "do_recznego" ? h("div", { class: "blok" }, h("h3", {}, "Do formularza"), h("p", { class: "legenda", style: "margin:0 0 .5rem" }, POMOCNIK() ? "Pomocnik wpisze wszystko sam. Gdyby czegoś zabrakło, skopiuj to stąd." : "Skopiuj i wklej w formularzu. Portal dołącza zwykle CV z konta: usuń je i dodaj to stąd. W oknie wyboru pliku wklej ścieżkę w polu „Nazwa pliku”."),
           h("div", { class: "przyciski" }, h("button", { type: "button", class: "zwykly", onclick: () => kopiuj(tresc.value, "Wiadomość")() }, "Kopiuj wiadomość"), guzikKopiuj(p.sciezka_pdf, "Ścieżka do CV", "Kopiuj ścieżkę do CV"))) : null,
         h("div", { class: "blok" }, h("h3", {}, "Odpowiedzi w formularzu"), h("dl", { class: "pary" }, p.odpowiedzi.map(q => h("div", {}, h("dt", {}, q.pytanie), h("dd", {}, q.odpowiedz))))),
         h("div", { class: "blok" }, h("h3", {}, "Historia"), historiaLista(hist)),
@@ -426,7 +426,7 @@ const wyslij = probuj(async (o, e, b) => {
 function otworzKarte(adres) {
   const k = window.open(adres, "_blank");
   if (k) k.opener = null;
-  dymek(k ? "Formularz otwarty w nowej karcie. Wiadomość i CV skopiujesz tutaj, z „Do formularza”" : "Przeglądarka zablokowała nową kartę. Zezwól tej stronie na wyskakujące okna i kliknij „Wyślij” jeszcze raz", !k);
+  dymek(k ? "Formularz otwarty w nowej karcie. Jeśli jest w nim CV z konta, zamień je na to stąd: wiadomość i ścieżkę do CV skopiujesz z „Do formularza”" : "Przeglądarka zablokowała nową kartę. Zezwól tej stronie na wyskakujące okna i kliknij „Wyślij” jeszcze raz", !k);
 }
 document.addEventListener("aplikator-nie-otwarto", ev => otworzKarte(ev.detail));
 /* Status zmienia pomocnik, gdy zobaczy podziękowanie, albo mail od portalu */
