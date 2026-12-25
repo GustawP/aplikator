@@ -1,0 +1,327 @@
+# Master CV: jedyne źródło faktów dla generatora. To PRZYKŁAD z wymyśloną osobą: wpisz swoje dane i usuń wiersz „przyklad”.
+przyklad: true
+
+# Dopisane tu rzeczy generator może wykorzystać. Czego tu nie ma, tego nie wstawi do CV.
+# "tagi" mówią, przy jakich ofertach dany punkt jest ważniejszy:
+# helpdesk, dane, ml, backend, qa, it, finanse, analizy, administracja, organizacja
+
+osoba:
+  imie_nazwisko: Jan Przykładowy
+  miasto: {pl: Warszawa, en: Warsaw}
+  telefon: "+48 000 000 000"
+  email: jan.przykladowy@example.com
+  linkedin: linkedin.com/in/example
+  github: github.com/example
+
+podsumowanie:
+  pl: Student informatyki (Data Science) na Akademii Przykładowej, programuję w Pythonie, C#, C++ i Javie. Równolegle kieruję Uczelnianą Komisją Stypendialną, co nauczyło mnie pracy z regulaminami, terminami i kilkuosobowym zespołem.
+  en: Computer Science (Data Science) student at Example University, programming in Python, C#, C++ and Java. Alongside my studies, I chair the University Scholarship Committee, which has taught me to work with regulations, deadlines and a small team.
+
+# Drugie zdanie każdej wiadomości, zaraz po nazwie stanowiska
+wstep:
+  pl: Jestem na ostatnim roku informatyki (Data Science), studia kończę w lutym 2027.
+  en: I am in my final year of Computer Science (Data Science), graduating in February 2027.
+
+# Jedno zdanie dobierane do rodzaju stanowiska (trafia do podsumowania i do wiadomości)
+atuty:
+  helpdesk:
+    pl: Od kilku lat pomagam w bieżących sprawach informatycznych biura rachunkowego i wdrożyłem tam narzędzie na Windows, razem z instrukcją i pomocą dla użytkowniczki.
+    en: For several years I have been handling day-to-day IT matters at an accounting office, where I also rolled out a Windows tool together with instructions and user support.
+  dane:
+    pl: Na studiach pracuję z uczeniem maszynowym (scikit-learn), Dataiku i bazami danych Oracle PL/SQL, a w biurze rachunkowym z plikami JPK_FA i MS Excel.
+    en: At university I work with machine learning (scikit-learn), Dataiku and Oracle PL/SQL databases, and at an accounting office with JPK_FA files and MS Excel.
+  ml:
+    pl: W kole naukowym kierowałem zespołowym projektem chatbota na OpenAI i LangChain, a na studiach pracuję ze scikit-learn, Q-learningiem i MLflow.
+    en: In a student research group I led a team chatbot project on OpenAI and LangChain, and at university I work with scikit-learn, Q-learning and MLflow.
+  backend:
+    pl: Napisałem REST API w C# (ASP.NET Core), a w kole naukowym kierowałem projektem chatbota z REST API w Pythonie (FastAPI) i testami w GitHub Actions.
+    en: I built a REST API in C# (ASP.NET Core) and led a research group chatbot project with a Python REST API (FastAPI) and tests in GitHub Actions.
+  qa:
+    pl: W zespołowym projekcie chatbota mamy 42 testy uruchamiane automatycznie w GitHub Actions, a integracja komponentów ujawniła 6 błędów, których wcześniejsze testy nie wyłapały.
+    en: Our team chatbot project has 42 tests running automatically in GitHub Actions, and integrating the components revealed 6 bugs that earlier tests had missed.
+  it:
+    pl: Od kilku lat pomagam w bieżących sprawach informatycznych biura rachunkowego, a w kole naukowym kierowałem projektem chatbota w Pythonie z testami w GitHub Actions.
+    en: For several years I have been handling day-to-day IT matters at an accounting office, and in a research group I led a Python chatbot project with tests in GitHub Actions.
+  finanse:
+    pl: Mam za sobą staż w biurze rachunkowym (dokumenty księgowe, Comarch, ALA, MS Excel), dla którego wdrożyłem później narzędzie poprawiające pliki JPK_FA.
+    en: I completed an internship at an accounting office (accounting documents, Comarch, ALA, MS Excel) and later rolled out a tool there that corrects JPK_FA files.
+  analizy:
+    pl: Na studiach pracuję z danymi i uczeniem maszynowym (Python, scikit-learn, Dataiku), a podczas stażu w biurze rachunkowym analizowałem i porządkowałem dokumenty księgowe.
+    en: At university I work with data and machine learning (Python, scikit-learn, Dataiku), and during my internship at an accounting office I analysed and organised accounting documents.
+  administracja:
+    pl: Jako przewodniczący Uczelnianej Komisji Stypendialnej weryfikuję wnioski studentów i przygotowuję decyzje zgodnie z regulaminem świadczeń.
+    en: As chair of the University Scholarship Committee I review student applications and prepare decisions under the benefits regulations.
+
+# Drugie zdanie o Tobie w wiadomości. Nie powtarza tego, co jest w pierwszym (atuty)
+atuty_drugie:
+  helpdesk:
+    pl: Pracuję w Windows i Linux, programuję w Pythonie i C#, a angielski znam na poziomie C2.
+    en: I work with Windows and Linux, programme in Python and C#, and my English is at C2 level.
+  dane:
+    pl: W kole naukowym kierowałem zespołowym projektem chatbota w Pythonie na OpenAI i LangChain, z testami w GitHub Actions.
+    en: In a student research group I led a team project, a Python chatbot on OpenAI and LangChain with tests in GitHub Actions.
+  ml:
+    pl: Korzystam też z Dataiku i baz danych Oracle PL/SQL, a w C# napisałem REST API (ASP.NET Core).
+    en: I also use Dataiku and Oracle PL/SQL databases, and I built a REST API in C# (ASP.NET Core).
+  backend:
+    pl: W biurze rachunkowym wdrożyłem narzędzie na Windows, które poprawia pliki JPK_FA, a na studiach pracuję z bazami danych Oracle PL/SQL.
+    en: At an accounting office I rolled out a Windows tool that corrects JPK_FA files, and at university I work with Oracle PL/SQL databases.
+  qa:
+    pl: Testuję też wystawianie i wysyłkę e-faktur KSeF w sklepie internetowym, a programuję w Pythonie i C#.
+    en: I also test issuing and sending KSeF e-invoices in an online shop, and I programme in Python and C#.
+  it:
+    pl: Na studiach pracuję z bazami danych Oracle PL/SQL i uczeniem maszynowym, a w C# napisałem REST API (ASP.NET Core).
+    en: At university I work with Oracle PL/SQL databases and machine learning, and I built a REST API in C# (ASP.NET Core).
+
+wyksztalcenie:
+  - okres: {pl: 2023 – obecnie, en: 2023 – present}
+    szkola: {pl: "Akademia Przykładowa, Warszawa", en: "Example University, Warsaw"}
+    opis: {pl: "Informatyka, specjalizacja Data Science, studia I stopnia (inżynierskie), planowane ukończenie: luty 2027", en: "Computer Science (Data Science), first-cycle engineering studies, graduating February 2027"}
+
+# "rozpoznaj" mówi, po czym poznać zdanie o tym miejscu (małe litery, bez polskich znaków). Takie zdanie może zawierać tylko to, co jest w tym wpisie
+doswiadczenie:
+  - id: biuro
+    rozpoznaj: '\bbiur\w*|\boffice\b|\baccounting (?:firm|company)\b'
+    okres: {pl: 07.2022 – obecnie, en: 07.2022 – present}
+    rola: {pl: "Wsparcie IT (współpraca dorywcza, początek: staż 07.2022 – 09.2022)", en: "IT support (occasional work, started as an internship 07.2022 – 09.2022)"}
+    firma: {pl: "Biuro Rachunkowe Przykład, Łódź", en: "Example Accounting Office, Łódź"}
+    punkty:
+      - id: biuro.it
+        tagi: [helpdesk, it, administracja]
+        pl: Od kilku lat pomoc w bieżących sprawach informatycznych biura
+        en: Helping with the office's day-to-day IT matters for several years
+      - id: biuro.jpk
+        tagi: [helpdesk, it, dane, finanse, backend, analizy]
+        pl: Wdrożenie narzędzia na Windows, które poprawia pliki JPK_FA przed importem do programu księgowego, razem z instrukcją i pomocą dla użytkowniczki
+        en: Rolled out a Windows tool that corrects JPK_FA files before import into the accounting software, including instructions and user support
+      - id: biuro.ksef
+        tagi: [finanse, it, qa, backend]
+        pl: Wdrażanie e-faktur KSeF w sklepie internetowym na zlecenie biura
+        en: Introducing KSeF e-invoices in an online shop on behalf of the office
+      - id: biuro.staz
+        tagi: [finanse, administracja, analizy, dane]
+        pl: "Podczas stażu: analiza i porządkowanie dokumentów księgowych, praca w programach Comarch, ALA i MS Excel"
+        en: "During the internship: analysing and organising accounting documents, working with Comarch, ALA and MS Excel"
+  - id: komisja
+    rozpoznaj: '\bkomisj\w*|\bcommittee\b'
+    okres: {pl: 10.2025 – obecnie, en: 10.2025 – present}
+    rola: {pl: Przewodniczący Uczelnianej Komisji Stypendialnej, en: Chair of the University Scholarship Committee}
+    firma: {pl: "Akademia Przykładowa, Warszawa", en: "Example University, Warsaw"}
+    punkty:
+      - id: komisja.kieruje
+        tagi: [administracja, organizacja, finanse, analizy, helpdesk]
+        pl: Kierowanie komisją, która rozpatruje wnioski studentów o stypendia i zapomogi
+        en: Leading the committee that reviews scholarship and hardship grant applications
+      - id: komisja.wnioski
+        tagi: [administracja, finanse, analizy, dane]
+        pl: Weryfikacja wniosków i przygotowywanie decyzji zgodnie z regulaminem świadczeń dla studentów
+        en: Reviewing applications and preparing decisions under the benefits regulations
+  - id: kultura
+    okres: {pl: 03.2024 – obecnie, en: 03.2024 – present}
+    rola: {pl: Członek Komisji ds. Kulturowych, en: Member of the Cultural Affairs Committee}
+    firma: {pl: "Samorząd Studentów, Warszawa", en: "Student Government, Warsaw"}
+    punkty:
+      - {id: kultura.wydarzenia, tagi: [organizacja, administracja], pl: Organizacja wyjazdów i wydarzeń studenckich, en: Organising student trips and events}
+      - {id: kultura.promocja, tagi: [organizacja], pl: Promocja uczelni podczas Dni Otwartych, en: Promoting the university during Open Days}
+  - id: rada
+    okres: {pl: 11.2023 – 05.2025, en: 11.2023 – 05.2025}
+    rola: {pl: Członek Rady Wydziałowej Samorządu Studentów, en: Member of the Faculty Council of the Student Government}
+    firma: {pl: Warszawa, en: Warsaw}
+    punkty:
+      - {id: rada.wydarzenia, tagi: [organizacja], pl: Organizacja koncertów i wydarzeń kulturalnych, en: Organising concerts and cultural events}
+      - {id: rada.promocja, tagi: [organizacja], pl: Promocja uczelni, en: Promoting the university}
+
+projekty:
+  - id: chatbot
+    rozpoznaj: '\bkol\w* naukow\w*|\bresearch group\b'
+    nazwa: {pl: "Chatbot, koło naukowe", en: "Chatbot, student research group"}
+    technologie: Python, LangChain, FastAPI, Streamlit, Pydantic, pytest
+    link: github.com/example/chatbot
+    tagi: [ml, backend, qa, it, dane]
+    waga: 3
+    punkty:
+      - id: chatbot.opis
+        tagi: [ml, backend, it]
+        pl: "Kierowałem projektem zespołowym: chatbot na OpenAI i LangChain z interfejsem Streamlit, REST API w FastAPI i klientem terminalowym"
+        en: "I led this team project: a chatbot on OpenAI and LangChain with a Streamlit UI, a FastAPI REST API and a terminal client"
+      - id: chatbot.testy
+        tagi: [qa, backend, it]
+        pl: 42 testy uruchamiane automatycznie w GitHub Actions; integracja komponentów ujawniła 6 błędów, których wcześniejsze testy nie wyłapały
+        en: 42 tests running automatically in GitHub Actions; integrating the components revealed 6 bugs that earlier tests had missed
+  - id: training
+    nazwa: {pl: Rezerwacja sal, en: Room Booking API}
+    technologie: C#, ASP.NET Core (.NET 8)
+    tagi: [backend, qa, it]
+    waga: 2
+    punkty:
+      - id: training.opis
+        tagi: [backend, qa]
+        pl: "REST API do zarządzania salami szkoleniowymi i rezerwacjami: walidacja danych, wykrywanie nakładających się rezerwacji, poprawne kody HTTP (400, 404, 409), dokumentacja Swagger"
+        en: "REST API for managing training rooms and bookings: input validation, detection of overlapping bookings, correct HTTP status codes (400, 404, 409), Swagger documentation"
+  - id: solid
+    nazwa: {pl: Refaktoryzacja serwisu, en: Service Refactoring}
+    technologie: C#, .NET 8
+    tagi: [backend]
+    waga: 1
+    punkty:
+      - id: solid.opis
+        tagi: [backend]
+        pl: "Refaktoryzacja starszego serwisu odnawiania subskrypcji zgodnie z SOLID: wstrzykiwanie zależności i wzorzec Adapter, bez zmiany publicznego kontraktu"
+        en: "Refactoring a legacy subscription renewal service following SOLID: dependency injection and the Adapter pattern, without breaking its public contract"
+  - id: dna
+    nazwa: {pl: Generator DNA, en: DNA Generator}
+    technologie: Python
+    tagi: [dane, ml]
+    waga: 1
+    punkty:
+      - id: dna.opis
+        tagi: [dane]
+        pl: "Narzędzie CLI generujące sekwencje DNA w formacie FASTA: nici komplementarne, transkrypcja do mRNA, statystyki składu, wyszukiwanie motywów"
+        en: "CLI tool generating DNA sequences in FASTA format: complementary strands, mRNA transcription, composition statistics, motif search"
+  - id: stegano
+    nazwa: {pl: Steganografia, en: Steganography}
+    technologie: C++, SFML, Monocypher
+    tagi: [backend, it]
+    waga: 1
+    punkty:
+      - id: stegano.opis
+        tagi: [backend, it]
+        pl: "Narzędzie CLI ukrywające zaszyfrowane wiadomości w obrazach PNG i BMP: klucz z hasła (Argon2id), szyfrowanie XChaCha20-Poly1305, bity rozproszone po pikselach"
+        en: "CLI tool that hides encrypted messages in PNG and BMP images: password-derived key (Argon2id), XChaCha20-Poly1305 encryption, bits scattered across the pixels"
+  - id: monkey
+    nazwa: {pl: Szybkie pisanie, en: Typing Game}
+    technologie: C++, SFML
+    tagi: [backend]
+    waga: 0
+    punkty:
+      - {id: monkey.opis, tagi: [backend], pl: "Gra do ćwiczenia szybkiego pisania: regulowana prędkość słów, zapis wyników", en: "Typing-speed game with adjustable word speed and saved high scores"}
+  - id: tictactoe
+    nazwa: {pl: Duże kółko i krzyżyk, en: Big Tic-Tac-Toe}
+    technologie: Java, Swing
+    tagi: [backend]
+    waga: 0
+    punkty:
+      - id: tictactoe.opis
+        tagi: [backend]
+        pl: "Rozszerzona wersja kółka i krzyżyka złożona z plansz 3x3: tryb dla jednego lub dwóch graczy, przeciwnik komputerowy o trzech poziomach trudności"
+        en: "Extended tic-tac-toe made of 3x3 boards: single-player and two-player modes, a computer opponent with three difficulty levels"
+  - id: ksef
+    nazwa: {pl: "Wdrożenie KSeF w sklepie internetowym (w toku)", en: "KSeF e-invoicing in an online shop (in progress)"}
+    technologie: PHP, MariaDB
+    tagi: [finanse, it, helpdesk, qa, analizy]
+    waga: 2
+    punkty:
+      - id: ksef.opis
+        tagi: [finanse, it, qa]
+        pl: Ustalam wymagania z księgową, testuję wystawianie i wysyłkę e-faktur i wgrywam aktualizacje na serwer; kod powstaje z pomocą narzędzi AI
+        en: I agree requirements with the accountant, test issuing and sending e-invoices and deploy updates to the server; the code is written with the help of AI tools
+
+ze_studiow:
+  - id: studia.ml
+    tagi: [ml, dane, analizy]
+    pl: "Uczenie maszynowe (scikit-learn): drzewa decyzyjne, KNN, regresja logistyczna, SVC, walidacja krzyżowa i strojenie modeli; Q-learning z zapisem eksperymentów w MLflow"
+    en: "Machine learning (scikit-learn): decision trees, KNN, logistic regression, SVC, cross-validation and model tuning; Q-learning with experiment tracking in MLflow"
+  - id: studia.dataiku
+    tagi: [dane, ml, analizy, finanse]
+    pl: "Dataiku: przerobiony program przygotowujący do certyfikacji (visual recipes, przepływy ML, governance, responsible AI)"
+    en: "Dataiku: completed the certification preparation programme (visual recipes, ML flows, governance, responsible AI)"
+  - id: studia.bazy
+    tagi: [dane, backend, analizy, it, finanse]
+    pl: "Bazy danych: Oracle PL/SQL"
+    en: "Databases: Oracle PL/SQL"
+  - id: studia.bio
+    tagi: [dane]
+    pl: "Bioinformatyka: Biopython, bazy RefSeq i GenBank, dopasowanie sekwencji"
+    en: "Bioinformatics: Biopython, RefSeq and GenBank databases, sequence alignment"
+  - id: studia.aplikacja
+    tagi: [analizy, qa, organizacja, it]
+    pl: "Projekt zespołowy (4 osoby): aplikacja mobilna do zarządzania subskrypcjami, w tym wywiady z użytkownikami, prototyp w Figmie i plan projektu w Jirze"
+    en: "Team project (4 people): a mobile app for managing subscriptions, including user interviews, a Figma prototype and a Jira project plan"
+
+organizacyjne:
+  - id: org.wyjazd
+    tagi: [organizacja, administracja]
+    pl: "Organizator, kadra wyjazdu studenckiego: transport dla 60 uczestników, wyżywienie i atrakcje"
+    en: "Organiser, staff member of a student trip: transport for 60 participants, catering and activities"
+  - id: org.otrzesiny
+    tagi: [organizacja, administracja]
+    pl: "Koordynator grupy roboczej, otrzęsiny studentów pierwszego roku: tworzenie i nadzorowanie atrakcji, zarządzanie materiałami, promocja w mediach społecznościowych"
+    en: "Working group coordinator, freshers' event: creating and running activities, managing materials, social media promotion"
+  - id: org.strona
+    tagi: [organizacja]
+    pl: "Administrator strony organizacji studenckiej na Facebooku"
+    en: "Administrator of a student organisation's Facebook page"
+
+umiejetnosci:
+  - id: um.prog
+    nazwa: {pl: Programowanie, en: Programming}
+    tagi: [backend, ml, dane, qa, it]
+    elementy: ["Python (FastAPI, Pydantic, LangChain, Streamlit, pytest)", "C# (ASP.NET Core)", "Java (Swing)", "C++ (SFML)", "SQL", "PL/SQL"]
+  - id: um.narzedzia
+    nazwa: {pl: Narzędzia, en: Tools}
+    tagi: [backend, qa, it, dane, ml]
+    elementy: ["Git", "GitHub Actions", {pl: projektowanie i obsługa baz danych, en: database design and administration}, {pl: obsługa środowisk wirtualnych, en: virtual environments}]
+  - id: um.systemy
+    nazwa: {pl: Systemy i programy, en: Systems and software}
+    tagi: [helpdesk, it, finanse, administracja, analizy]
+    elementy: ["Windows", "Linux", "MS Excel", "Comarch", "ALA", "IntelliJ IDEA", "VS Code", "DataGrip"]
+  - id: um.jezyki
+    nazwa: {pl: Języki, en: Languages}
+    tagi: [helpdesk, dane, ml, backend, qa, it, finanse, analizy, administracja]
+    elementy: [{pl: polski (ojczysty), en: Polish (native)}, {pl: angielski (C2), en: English (C2)}, {pl: niemiecki (B1), en: German (B1)}]
+
+kursy:
+  pl: Kurs pierwszej pomocy, prawo jazdy kat. B
+  en: First aid course, driving licence (category B)
+
+zainteresowania:
+  pl: Muzyka, pływanie, kino
+  en: Music, swimming, cinema
+
+klauzula:
+  pl: Wyrażam zgodę na przetwarzanie moich danych osobowych w celu przeprowadzenia procesu rekrutacji, zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. w sprawie ochrony osób fizycznych w związku z przetwarzaniem danych osobowych i w sprawie swobodnego przepływu takich danych oraz uchylenia dyrektywy 95/46/WE (RODO).
+  en: I consent to the processing of my personal data for the purposes necessary to carry out the recruitment process, in accordance with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (GDPR).
+
+# Do pytań w formularzach. Nie trafia do CV.
+# poziom: rok = co najmniej rok, projekty = projekty, krótki staż lub zajęcia
+doswiadczenie_wg_dziedzin:
+  - id: helpdesk
+    nazwa: Wsparcie IT / Helpdesk
+    poziom: rok
+    skad: {pl: "biuro rachunkowe, od kilku lat", en: "accounting office, for several years"}
+    slowa: [helpdesk, help desk, service desk, wsparcie it, wsparcie techniczne, wsparcie użytkowników, it support, technical support, user support]
+  - id: administracja
+    nazwa: Administracja i praca z dokumentami
+    poziom: rok
+    skad: {pl: "Komisja Stypendialna od 10.2025, biuro rachunkowe", en: "Scholarship Committee since 10.2025, accounting office"}
+    slowa: [administracja, administracyjn, praca biurowa, dokumentacj, dokumentami, administrative, office work, documentation]
+  - id: organizacja
+    nazwa: Organizacja i koordynacja
+    poziom: rok
+    skad: {pl: "od 2023: Rada Wydziałowa, Komisja ds. Kulturowych", en: "since 2023: Faculty Council, Cultural Affairs Committee"}
+    slowa: [organizacja wydarzeń, koordynacj, organizacyjn, event, coordination, organising, organizing]
+  - id: zespol
+    nazwa: Kierowanie zespołem
+    poziom: rok
+    skad: {pl: "Komisja Stypendialna od 10.2025", en: "Scholarship Committee since 10.2025"}
+    slowa: [kierowanie zespołem, zarządzanie zespołem, zarządzaniu zespołem, team management, team lead, leading a team, managing people]
+  - id: programowanie
+    nazwa: Programowanie (Python, C#, C++, Java, SQL)
+    poziom: projekty
+    skad: {pl: "projekty od 2023", en: "projects since 2023"}
+    slowa: [programowani, programming, software development, coding, python, "c#", ".net", c++, java, sql, backend]
+  - id: dane
+    nazwa: Analiza danych i uczenie maszynowe
+    poziom: projekty
+    skad: {pl: "projekty ze studiów", en: "university projects"}
+    slowa: [analiza danych, analizie danych, analizy danych, data analysis, data analytics, uczenie maszynowe, uczeniu maszynowym, machine learning, data science, sztuczn]
+  - id: testowanie
+    nazwa: Testowanie oprogramowania
+    poziom: projekty
+    skad: {pl: "testy automatyczne w projekcie chatbota", en: "automated tests in the chatbot project"}
+    slowa: [testowani, testów oprogramowania, tester, software testing, quality assurance, qa]
+  - id: ksiegowosc
+    nazwa: Księgowość
+    poziom: projekty
+    skad: {pl: "staż 3 miesiące, narzędzia dla biura (JPK_FA, KSeF)", en: "3-month internship, tools for the office (JPK_FA, KSeF)"}
+    slowa: [księgow, rachunkow, accounting, bookkeeping]

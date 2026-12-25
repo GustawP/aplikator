@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="aplikator" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="aplikator-token" content="{{ token }}">
+<title>Aplikator</title>
+<link rel="icon" href="/static/ikona.svg" type="image/svg+xml">
+<script src="/static/motyw.js"></script>
+<link rel="stylesheet" href="/static/styl.css">
+</head>
+<body>
+{% if proba %}<p class="proba" role="status">Tryb próbny: przycisk „Wyślij” tylko symuluje wysyłkę, nic nie wychodzi z komputera.</p>{% endif %}
+<header class="gora">
+  <h1>Aplikator</h1>
+  <p id="postep" class="postep" aria-live="polite"></p>
+  <form id="dodaj" class="dodaj">
+    <label class="ukryte" for="link">Link do ogłoszenia</label>
+    <input id="link" type="url" placeholder="Wklej link do ogłoszenia" autocomplete="off">
+    <button class="zwykly">Dodaj ofertę</button>
+  </form>
+  <button id="szukaj" class="glowny">Szukaj ofert teraz</button>
+  <button id="motyw" type="button" class="zwykly ikona"></button>
+</header>
+<div class="uklad">
+  <nav class="bok" aria-label="Statusy">
+    <ul id="statusy"></ul>
+    <section class="lacza" aria-labelledby="lacza-t">
+      <h2 id="lacza-t">Połączenia</h2>
+      <dl id="lacza"></dl>
+    </section>
+  </nav>
+  <main>
+    <div id="komunikaty"></div>
+    <div class="pasek">
+      <h2 id="tytul-listy"></h2>
+      <button id="przepisz" type="button" class="zwykly" hidden></button>
+      <label class="ukryte" for="szukajka">Szukaj na liście</label>
+      <input id="szukajka" type="search" placeholder="Stanowisko lub firma">
+    </div>
+    <div id="lista" class="lista"></div>
+  </main>
+</div>
+<div id="dymek" class="dymek" role="status" aria-live="polite"></div>
+<script src="/static/aplikacja.js"></script>
+</body>
+</html>

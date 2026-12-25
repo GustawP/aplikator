@@ -1,0 +1,642 @@
+{
+ "opis": "Wymyślone ogłoszenia dla trybu próbnego. Daty to liczba dni od dzisiaj.",
+ "oferty": [
+  {
+   "url": "https://example.com/oferty/1",
+   "tytul": "Stażysta / Stażystka w Dziale IT (Service Desk)",
+   "firma": "Bank Przykładowy",
+   "zrodlo": "pracuj",
+   "portal_id": "1",
+   "lokalizacja": "Mokotów, Warszawa",
+   "tryb": "praca hybrydowa",
+   "umowa": [
+    "umowa zlecenie",
+    "umowa o staż / praktyki"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "część etatu"
+   ],
+   "stawka": "38 zł brutto / godz.",
+   "opublikowano": "-6",
+   "wygasa": "+2",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Przyjmowanie zgłoszeń od pracowników telefonicznie i w systemie\n• Konfiguracja laptopów z Windows i kont użytkowników\n• Opisywanie rozwiązań w bazie wiedzy\n• Przekazywanie trudniejszych spraw do drugiej linii wsparcia\n\nNasze wymagania\n• Status studenta kierunku technicznego\n• Znajomość systemu Windows\n• Angielski na poziomie co najmniej B2\n• Dostępność minimum 25 godzin tygodniowo\n• Cierpliwość w rozmowie z użytkownikami\n\nMile widziane\n• Podstawy PowerShell\n• Znajomość Active Directory\n\nTo oferujemy\n• Płatny staż na 6 miesięcy z możliwością przedłużenia\n• Opiekun stażu od pierwszego dnia\n• Dwa dni pracy zdalnej w tygodniu\n• Prywatna opieka medyczna",
+   "sekcje": {
+    "wymaga": [
+     "Status studenta kierunku technicznego",
+     "Znajomość systemu Windows",
+     "Angielski na poziomie co najmniej B2",
+     "Dostępność minimum 25 godzin tygodniowo",
+     "Cierpliwość w rozmowie z użytkownikami"
+    ],
+    "mile_widziane": [
+     "Podstawy PowerShell",
+     "Znajomość Active Directory"
+    ],
+    "oczekuje": [
+     "Przyjmowanie zgłoszeń od pracowników telefonicznie i w systemie",
+     "Konfiguracja laptopów z Windows i kont użytkowników",
+     "Opisywanie rozwiązań w bazie wiedzy",
+     "Przekazywanie trudniejszych spraw do drugiej linii wsparcia"
+    ],
+    "oferuje": [
+     "Płatny staż na 6 miesięcy z możliwością przedłużenia",
+     "Opiekun stażu od pierwszego dnia",
+     "Dwa dni pracy zdalnej w tygodniu",
+     "Prywatna opieka medyczna"
+    ]
+   },
+   "fakty": {
+    "godziny": "Minimum 25 godzin tygodniowo",
+    "okres": "6 miesięcy z możliwością przedłużenia",
+    "student": "Status studenta kierunku technicznego"
+   },
+   "technologie": [
+    "Windows",
+    "Active Directory",
+    "PowerShell"
+   ],
+   "aplikuj": {
+    "rodzaj": "pracuj",
+    "adres": "https://example.com/aplikuj/1"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/2",
+   "tytul": "Data Science Intern",
+   "firma": "Example Analytics",
+   "zrodlo": "rocketjobs",
+   "portal_id": "2",
+   "lokalizacja": "Warszawa",
+   "tryb": "praca zdalna",
+   "umowa": [
+    "umowa zlecenie"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "pełny etat"
+   ],
+   "stawka": "45 – 55 zł brutto / godz.",
+   "opublikowano": "-2",
+   "wygasa": "+18",
+   "zdalna": true,
+   "jezyk": "en",
+   "tresc": "We forecast demand for retail chains. The internship lasts 4 months.\n\nYour responsibilities\n• Prepare data for forecasting models together with a senior data scientist\n• Train and compare models in scikit-learn\n• Track experiments in MLflow\n• Present results to the product team once a month\n\nOur requirements\n• Good command of Python and pandas\n• Basics of machine learning: cross-validation, overfitting, model metrics\n• SQL at a working level\n• English at B2 level or higher\n\nNice to have\n• Experience with MLflow or Dataiku\n• University project in machine learning\n\nWhat we offer\n• Paid internship, up to 40 hours a week\n• Fully remote work within Poland\n• Real data from day one\n• A chance to stay after the internship",
+   "sekcje": {
+    "wymaga": [
+     "Good command of Python and pandas",
+     "Basics of machine learning: cross-validation, overfitting, model metrics",
+     "SQL at a working level",
+     "English at B2 level or higher"
+    ],
+    "mile_widziane": [
+     "Experience with MLflow or Dataiku",
+     "University project in machine learning"
+    ],
+    "oczekuje": [
+     "Prepare data for forecasting models together with a senior data scientist",
+     "Train and compare models in scikit-learn",
+     "Track experiments in MLflow",
+     "Present results to the product team once a month"
+    ],
+    "oferuje": [
+     "Paid internship, up to 40 hours a week",
+     "Fully remote work within Poland",
+     "Real data from day one",
+     "A chance to stay after the internship"
+    ]
+   },
+   "fakty": {
+    "godziny": "Up to 40 hours a week",
+    "po_stazu": "A chance to stay after the internship"
+   },
+   "technologie": [
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "MLflow",
+    "SQL"
+   ],
+   "aplikuj": {
+    "rodzaj": "strona",
+    "adres": "https://example.com/aplikuj/2"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/3",
+   "tytul": "Praktyki: testowanie oprogramowania",
+   "firma": "Demo Software",
+   "zrodlo": "firmy",
+   "portal_id": "3",
+   "lokalizacja": "Wola, Warszawa",
+   "tryb": "praca stacjonarna",
+   "umowa": [
+    "umowa zlecenie"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "część etatu"
+   ],
+   "stawka": "",
+   "opublikowano": "-9",
+   "wygasa": "+3",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Pisanie testów automatycznych w Pythonie (pytest)\n• Testowanie aplikacji webowej przed wydaniem\n• Zgłaszanie błędów z opisem, jak je powtórzyć\n• Utrzymywanie testów w GitHub Actions\n\nNasze wymagania\n• Podstawy programowania w Pythonie\n• Znajomość Git\n• Dokładność i samodzielność\n• Status studenta\n\nMile widziane\n• Doświadczenie z Selenium albo Playwright\n• Podstawy SQL\n\nTo oferujemy\n• Praktyki płatne, 20–30 godzin tygodniowo\n• Udział w spotkaniach zespołu\n• Szkolenie z testowania na początku praktyk",
+   "sekcje": {
+    "wymaga": [
+     "Podstawy programowania w Pythonie",
+     "Znajomość Git",
+     "Dokładność i samodzielność",
+     "Status studenta"
+    ],
+    "mile_widziane": [
+     "Doświadczenie z Selenium albo Playwright",
+     "Podstawy SQL"
+    ],
+    "oczekuje": [
+     "Pisanie testów automatycznych w Pythonie (pytest)",
+     "Testowanie aplikacji webowej przed wydaniem",
+     "Zgłaszanie błędów z opisem, jak je powtórzyć",
+     "Utrzymywanie testów w GitHub Actions"
+    ],
+    "oferuje": [
+     "Praktyki płatne, 20–30 godzin tygodniowo",
+     "Udział w spotkaniach zespołu",
+     "Szkolenie z testowania na początku praktyk"
+    ]
+   },
+   "fakty": {
+    "godziny": "20–30 godzin tygodniowo",
+    "student": "Status studenta"
+   },
+   "technologie": [
+    "Python",
+    "pytest",
+    "Git",
+    "GitHub Actions"
+   ],
+   "aplikuj": {
+    "rodzaj": "erecruiter",
+    "adres": "https://example.com/aplikuj/3"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/4",
+   "tytul": "Junior Python Developer",
+   "firma": "Przykład Soft",
+   "zrodlo": "justjoin",
+   "portal_id": "4",
+   "lokalizacja": "Warszawa",
+   "tryb": "praca hybrydowa",
+   "umowa": [
+    "umowa zlecenie"
+   ],
+   "poziom": [
+    "junior"
+   ],
+   "wymiar": [
+    "pełny etat"
+   ],
+   "stawka": "50 – 65 zł brutto / godz.",
+   "opublikowano": "-1",
+   "wygasa": "+24",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Rozwijanie REST API w FastAPI\n• Pisanie testów do nowych funkcji\n• Poprawianie błędów zgłoszonych przez klientów\n\nNasze wymagania\n• Python na poziomie projektów komercyjnych lub studenckich\n• Podstawy FastAPI albo Django\n• Relacyjne bazy danych\n• Git w codziennej pracy\n\nMile widziane\n• Docker\n• Podstawy AWS\n\nTo oferujemy\n• Umowa zlecenie dla studentów, elastyczne godziny\n• Budżet szkoleniowy\n• Przeglądy kodu z doświadczonym programistą",
+   "sekcje": {
+    "wymaga": [
+     "Python na poziomie projektów komercyjnych lub studenckich",
+     "Podstawy FastAPI albo Django",
+     "Relacyjne bazy danych",
+     "Git w codziennej pracy"
+    ],
+    "mile_widziane": [
+     "Docker",
+     "Podstawy AWS"
+    ],
+    "oczekuje": [
+     "Rozwijanie REST API w FastAPI",
+     "Pisanie testów do nowych funkcji",
+     "Poprawianie błędów zgłoszonych przez klientów"
+    ],
+    "oferuje": [
+     "Umowa zlecenie dla studentów, elastyczne godziny",
+     "Budżet szkoleniowy",
+     "Przeglądy kodu z doświadczonym programistą"
+    ]
+   },
+   "fakty": {
+    "godziny": "Elastyczne godziny"
+   },
+   "technologie": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker"
+   ],
+   "aplikuj": {
+    "rodzaj": "strona",
+    "adres": "https://example.com/aplikuj/4"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/5",
+   "tytul": "Stażysta ds. analizy danych sprzedażowych",
+   "firma": "Sklep Przykładowy",
+   "zrodlo": "olx",
+   "portal_id": "5",
+   "lokalizacja": "Praga-Południe, Warszawa",
+   "tryb": "praca hybrydowa",
+   "umowa": [
+    "umowa zlecenie"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "część etatu"
+   ],
+   "stawka": "35 zł brutto / godz.",
+   "opublikowano": "-3",
+   "wygasa": "+11",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Przygotowywanie tygodniowych raportów sprzedaży w MS Excel\n• Pobieranie danych z bazy zapytaniami SQL\n• Sprawdzanie, czy dane ze sklepów są kompletne\n\nNasze wymagania\n• Bardzo dobra znajomość MS Excel\n• Podstawy SQL\n• Dokładność w pracy z liczbami\n\nMile widziane\n• Python\n• Power BI\n\nTo oferujemy\n• Płatny staż z przedłużeniem na stałe\n• Grafik dopasowany do zajęć na uczelni",
+   "sekcje": {
+    "wymaga": [
+     "Bardzo dobra znajomość MS Excel",
+     "Podstawy SQL",
+     "Dokładność w pracy z liczbami"
+    ],
+    "mile_widziane": [
+     "Python",
+     "Power BI"
+    ],
+    "oczekuje": [
+     "Przygotowywanie tygodniowych raportów sprzedaży w MS Excel",
+     "Pobieranie danych z bazy zapytaniami SQL",
+     "Sprawdzanie, czy dane ze sklepów są kompletne"
+    ],
+    "oferuje": [
+     "Płatny staż z przedłużeniem na stałe",
+     "Grafik dopasowany do zajęć na uczelni"
+    ]
+   },
+   "fakty": {
+    "po_stazu": "Płatny staż z przedłużeniem na stałe"
+   },
+   "technologie": [
+    "MS Excel",
+    "SQL"
+   ],
+   "aplikuj": {
+    "rodzaj": "email",
+    "adres": "praca@example.com"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/6",
+   "tytul": "Machine Learning Intern",
+   "firma": "Example Labs",
+   "zrodlo": "linkedin",
+   "portal_id": "6",
+   "lokalizacja": "Warszawa",
+   "tryb": "praca hybrydowa",
+   "umowa": [
+    "umowa o staż / praktyki"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "pełny etat"
+   ],
+   "stawka": "",
+   "opublikowano": "-4",
+   "wygasa": "+30",
+   "zdalna": false,
+   "jezyk": "en",
+   "tresc": "Your responsibilities\n• Build a retrieval prototype on top of internal documents\n• Evaluate answers of language models on a test set\n• Document the results\n\nOur requirements\n• Python and at least one machine learning library\n• Understanding of how language models are evaluated\n• Student of computer science, mathematics or a similar field\n\nNice to have\n• LangChain\n• Experience with vector databases\n\nWhat we offer\n• Three-month paid internship\n• Mentor from the research team\n• Office near the city centre",
+   "sekcje": {
+    "wymaga": [
+     "Python and at least one machine learning library",
+     "Understanding of how language models are evaluated",
+     "Student of computer science, mathematics or a similar field"
+    ],
+    "mile_widziane": [
+     "LangChain",
+     "Experience with vector databases"
+    ],
+    "oczekuje": [
+     "Build a retrieval prototype on top of internal documents",
+     "Evaluate answers of language models on a test set",
+     "Document the results"
+    ],
+    "oferuje": [
+     "Three-month paid internship",
+     "Mentor from the research team",
+     "Office near the city centre"
+    ]
+   },
+   "fakty": {
+    "okres": "Three-month paid internship"
+   },
+   "technologie": [
+    "Python",
+    "LangChain",
+    "PyTorch"
+   ],
+   "aplikuj": {
+    "rodzaj": "strona",
+    "adres": "https://example.com/aplikuj/6"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/7",
+   "tytul": "Praktykant / Praktykantka w Dziale Finansów",
+   "firma": "Fabryka Przykładowa",
+   "zrodlo": "pracuj",
+   "portal_id": "7",
+   "lokalizacja": "Ursus, Warszawa",
+   "tryb": "praca stacjonarna",
+   "umowa": [
+    "umowa zlecenie"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "pełny etat"
+   ],
+   "stawka": "36 zł brutto / godz.",
+   "opublikowano": "-8",
+   "wygasa": "+9",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Wprowadzanie faktur do systemu\n• Porządkowanie dokumentów księgowych\n• Pomoc przy zamknięciu miesiąca\n\nNasze wymagania\n• Student finansów, informatyki lub pokrewnego kierunku\n• Dobra znajomość MS Excel\n• Umiejętność pracy z dokumentami\n\nMile widziane\n• Znajomość pakietu Comarch\n• Zainteresowanie automatyzacją pracy\n\nTo oferujemy\n• Umowa zlecenie na 6 miesięcy\n• Karta sportowa\n• Obiady w cenie pracowniczej",
+   "sekcje": {
+    "wymaga": [
+     "Student finansów, informatyki lub pokrewnego kierunku",
+     "Dobra znajomość MS Excel",
+     "Umiejętność pracy z dokumentami"
+    ],
+    "mile_widziane": [
+     "Znajomość pakietu Comarch",
+     "Zainteresowanie automatyzacją pracy"
+    ],
+    "oczekuje": [
+     "Wprowadzanie faktur do systemu",
+     "Porządkowanie dokumentów księgowych",
+     "Pomoc przy zamknięciu miesiąca"
+    ],
+    "oferuje": [
+     "Umowa zlecenie na 6 miesięcy",
+     "Karta sportowa",
+     "Obiady w cenie pracowniczej"
+    ]
+   },
+   "fakty": {
+    "okres": "Umowa zlecenie na 6 miesięcy"
+   },
+   "technologie": [
+    "MS Excel",
+    "Comarch"
+   ],
+   "aplikuj": {
+    "rodzaj": "pracuj",
+    "adres": "https://example.com/aplikuj/7"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/8",
+   "tytul": "Backend Intern (C# / .NET)",
+   "firma": "Example Payments",
+   "zrodlo": "firmy",
+   "portal_id": "8",
+   "lokalizacja": "Warszawa",
+   "tryb": "praca hybrydowa",
+   "umowa": [
+    "umowa zlecenie"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "pełny etat"
+   ],
+   "stawka": "50 zł brutto / godz.",
+   "opublikowano": "-5",
+   "wygasa": "+16",
+   "zdalna": false,
+   "jezyk": "en",
+   "tresc": "Your responsibilities\n• Develop small features in an ASP.NET Core service\n• Write unit and integration tests\n• Take part in code reviews\n\nOur requirements\n• C# at the level of university projects\n• Basics of REST APIs and HTTP\n• SQL\n• English at B2 level\n\nNice to have\n• Entity Framework Core\n• Docker\n\nWhat we offer\n• Paid internship from February\n• Flexible hours around your classes\n• Possible contract after graduation",
+   "sekcje": {
+    "wymaga": [
+     "C# at the level of university projects",
+     "Basics of REST APIs and HTTP",
+     "SQL",
+     "English at B2 level"
+    ],
+    "mile_widziane": [
+     "Entity Framework Core",
+     "Docker"
+    ],
+    "oczekuje": [
+     "Develop small features in an ASP.NET Core service",
+     "Write unit and integration tests",
+     "Take part in code reviews"
+    ],
+    "oferuje": [
+     "Paid internship from February",
+     "Flexible hours around your classes",
+     "Possible contract after graduation"
+    ]
+   },
+   "fakty": {
+    "start": "Paid internship from February",
+    "po_stazu": "Possible contract after graduation"
+   },
+   "technologie": [
+    "C#",
+    "ASP.NET Core",
+    "SQL"
+   ],
+   "aplikuj": {
+    "rodzaj": "strona",
+    "adres": "https://example.com/aplikuj/8"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/9",
+   "tytul": "Stażysta / Stażystka w Dziale Administracji",
+   "firma": "Demo Logistyka",
+   "zrodlo": "talentdays",
+   "portal_id": "9",
+   "lokalizacja": "Włochy, Warszawa",
+   "tryb": "praca stacjonarna",
+   "umowa": [
+    "umowa o staż / praktyki"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "część etatu"
+   ],
+   "stawka": "",
+   "opublikowano": "-10",
+   "wygasa": "+6",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Prowadzenie rejestru umów\n• Przygotowywanie pism i zestawień\n• Kontakt z dostawcami\n\nNasze wymagania\n• Swobodna praca z pakietem MS Office\n• Dobra organizacja pracy\n• Dyspozycyjność 3 dni w tygodniu\n\nMile widziane\n• Doświadczenie w pracy z dokumentami\n\nTo oferujemy\n• Płatny staż\n• Wsparcie opiekuna\n• Możliwość zaliczenia praktyk studenckich",
+   "sekcje": {
+    "wymaga": [
+     "Swobodna praca z pakietem MS Office",
+     "Dobra organizacja pracy",
+     "Dyspozycyjność 3 dni w tygodniu"
+    ],
+    "mile_widziane": [
+     "Doświadczenie w pracy z dokumentami"
+    ],
+    "oczekuje": [
+     "Prowadzenie rejestru umów",
+     "Przygotowywanie pism i zestawień",
+     "Kontakt z dostawcami"
+    ],
+    "oferuje": [
+     "Płatny staż",
+     "Wsparcie opiekuna",
+     "Możliwość zaliczenia praktyk studenckich"
+    ]
+   },
+   "fakty": {
+    "godziny": "Dyspozycyjność 3 dni w tygodniu"
+   },
+   "technologie": [
+    "MS Office"
+   ],
+   "aplikuj": {
+    "rodzaj": "strona",
+    "adres": "https://example.com/aplikuj/9"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/10",
+   "tytul": "Staż w Dziale Marketingu",
+   "firma": "Demo Media",
+   "zrodlo": "pracuj",
+   "portal_id": "10",
+   "lokalizacja": "Śródmieście, Warszawa",
+   "tryb": "praca hybrydowa",
+   "umowa": [
+    "umowa o staż / praktyki"
+   ],
+   "poziom": [
+    "praktykant / praktykantka - stażysta / stażystka"
+   ],
+   "wymiar": [
+    "część etatu"
+   ],
+   "stawka": "",
+   "opublikowano": "-3",
+   "wygasa": "+14",
+   "zdalna": false,
+   "jezyk": "pl",
+   "tresc": "Twój zakres obowiązków\n• Przygotowywanie postów do mediów społecznościowych\n• Zbieranie wyników kampanii\n• Pomoc przy organizacji wydarzeń\n\nNasze wymagania\n• Lekkie pióro\n• Znajomość mediów społecznościowych\n• Dobra organizacja\n\nMile widziane\n• Podstawy obsługi programów graficznych\n\nTo oferujemy\n• Płatny staż na 3 miesiące\n• Praca przy prawdziwych kampaniach",
+   "sekcje": {
+    "wymaga": [
+     "Lekkie pióro",
+     "Znajomość mediów społecznościowych",
+     "Dobra organizacja"
+    ],
+    "mile_widziane": [
+     "Podstawy obsługi programów graficznych"
+    ],
+    "oczekuje": [
+     "Przygotowywanie postów do mediów społecznościowych",
+     "Zbieranie wyników kampanii",
+     "Pomoc przy organizacji wydarzeń"
+    ],
+    "oferuje": [
+     "Płatny staż na 3 miesiące",
+     "Praca przy prawdziwych kampaniach"
+    ]
+   },
+   "fakty": {
+    "okres": "3 miesiące"
+   },
+   "technologie": [],
+   "aplikuj": {
+    "rodzaj": "pracuj",
+    "adres": "https://example.com/aplikuj/10"
+   },
+   "ma_szczegoly": true
+  },
+  {
+   "url": "https://example.com/oferty/11",
+   "tytul": "Senior Data Engineer",
+   "firma": "Example Cloud",
+   "zrodlo": "justjoin",
+   "portal_id": "11",
+   "lokalizacja": "Warszawa",
+   "tryb": "praca zdalna",
+   "umowa": [
+    "kontrakt B2B"
+   ],
+   "poziom": [
+    "senior"
+   ],
+   "wymiar": [
+    "pełny etat"
+   ],
+   "stawka": "180 – 220 zł netto / godz.",
+   "opublikowano": "-2",
+   "wygasa": "+20",
+   "zdalna": true,
+   "jezyk": "en",
+   "tresc": "Your responsibilities\n• Design and maintain data pipelines\n• Mentor junior engineers\n\nOur requirements\n• At least 6 years of experience in data engineering\n• Spark, Airflow and cloud platforms\n\nWhat we offer\n• B2B contract",
+   "sekcje": {
+    "wymaga": [
+     "At least 6 years of experience in data engineering",
+     "Spark, Airflow and cloud platforms"
+    ],
+    "mile_widziane": [],
+    "oczekuje": [
+     "Design and maintain data pipelines",
+     "Mentor junior engineers"
+    ],
+    "oferuje": [
+     "B2B contract"
+    ]
+   },
+   "fakty": {},
+   "technologie": [
+    "Spark",
+    "Airflow"
+   ],
+   "aplikuj": {
+    "rodzaj": "strona",
+    "adres": "https://example.com/aplikuj/11"
+   },
+   "ma_szczegoly": true
+  }
+ ]
+}

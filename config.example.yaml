@@ -1,0 +1,126 @@
+# Ustawienia aplikacji. Po zmianie uruchom ją ponownie.
+
+aplikacja:
+  port: 8765
+  otworz_przegladarke: true
+
+szukanie:
+  # Godziny automatycznego szukania ofert. Gdy aplikacja była wtedy wyłączona, nadrabia zaraz po włączeniu
+  godziny: ["08:30", "13:00", "18:30"]
+  # Ile nowych ogłoszeń otworzyć w jednym portalu za jednym razem
+  limit_szczegolow: 40
+  # Losowa przerwa między stronami tego samego portalu, w sekundach
+  przerwa: [1.5, 4.0]
+  # Gdy portal ciągle prosi o potwierdzenie, ustaw true: aplikacja będzie szukać w widocznym oknie Chrome
+  widoczna_przegladarka: false
+  # Starsze ogłoszenia pomijaj (dni od publikacji)
+  maks_wiek_dni: 60
+
+filtry:
+  miasta: ["Warszawa", "Warsaw"]
+  zdalnie: true                 # praca w pełni zdalna przechodzi niezależnie od miasta
+  umowy: [staz, praktyki, zlecenie]
+  jezyki_ogloszen: [pl, en]
+  # Oferta przechodzi, gdy pasuje do priorytetu 1 lub 2
+  priorytet_1: [helpdesk, dane, ml, backend, qa, it]
+  priorytet_2: [finanse, analizy, administracja]
+  # Priorytet 2 tylko dla staży i praktyk (nie dla zwykłych zleceń)
+  priorytet_2_tylko_staz: true
+  # Staże, których branży nie udało się rozpoznać, trafiają na koniec listy (false = do odfiltrowanych)
+  inne_staze: true
+  # Do tego dnia masz status studenta. Oferty tylko dla studentów są wyżej, a po tej dacie dostają ostrzeżenie
+  student_do: 2027-02-28
+  # Własne słowa w tytule, które od razu odrzucają ofertę
+  wyklucz_w_tytule: []
+  # Własne słowa w tytule, które zawsze przepuszczają ofertę
+  zawsze_przepusc: []
+
+zrodla:
+  pracuj:
+    wlaczone: true
+    # Adresy wyszukiwań z Pracuj.pl. Możesz wkleić własne.
+    wyszukiwania:
+      - https://www.pracuj.pl/praca/warszawa;wp?rd=0&et=1                 # staże i praktyki, Warszawa
+      - https://www.pracuj.pl/praca/praca%20zdalna;wm,home-office?et=1     # staże i praktyki, zdalnie
+      - https://www.pracuj.pl/praca/warszawa;wp?rd=0&cc=5015%2C5016&tc=2   # IT na zleceniu, Warszawa
+      - https://www.pracuj.pl/praca/praca%20zdalna;wm,home-office?cc=5015%2C5016&tc=2   # IT na zleceniu, zdalnie
+    maks_stron: 4
+  justjoin:
+    wlaczone: false              # robots.txt serwisu prosi automaty, żeby nie czytały jego API. Decyzja należy do Ciebie
+    miasto: Warszawa
+    junior_na_zleceniu: true     # oprócz staży także stanowiska junior na umowie zlecenie
+    zdalnie: true                # staże i zlecenia w pełni zdalne z całej Polski
+  rocketjobs:
+    wlaczone: true
+    miasto: Warszawa
+    junior_na_zleceniu: true
+    zdalnie: true
+  linkedin:
+    wlaczone: false              # LinkedIn nie zgadza się na automaty. Po włączeniu czyta tylko publiczne strony ofert, bez logowania
+    zapytania: ["staż IT", "intern data", "internship IT support", "staż analityk", "praktyki programista", "intern software engineer"]
+    miejsce: Warszawa
+    maks_stron: 2
+    # Automatyczne wypełnianie Easy Apply. LinkedIn zabrania automatyzacji i może ograniczyć konto.
+    easy_apply: false
+  olx:
+    wlaczone: true
+    zapytania: ["staż", "praktyki", "helpdesk", "analityk", "informatyk"]
+  talentdays:                    # dawny Absolvent.pl
+    wlaczone: true
+    strony:
+      - https://talentdays.pl/oferty-pracy-i-stazy/warszawa
+      - https://talentdays.pl/oferty-pracy-i-stazy/praktyka-staz
+  jooble:
+    wlaczone: true               # działa po wpisaniu JOOBLE_KLUCZ w .env
+    zapytania: ["staż IT", "praktyki informatyka", "helpdesk staż", "staż analiza danych"]
+    miejsce: Warszawa
+  firmy:
+    wlaczone: true
+  alerty_mail:
+    wlaczone: true               # linki do ofert z alertów portali i firm
+    maks_dni: 14                 # starszych alertów nie czytaj
+  facebook:
+    wlaczone: false              # wymaga zalogowania w oknie aplikacji; Facebook zabrania automatyzacji
+    grupy: []
+  adresy:
+    wlaczone: true
+    # Dowolne strony z ogłoszeniem albo z listą ogłoszeń
+    lista: []
+
+# Strony karier firm. Jeden konektor na system rekrutacyjny, firmę dopisujesz jednym wierszem. Poniżej po jednym przykładzie na system.
+firmy:
+  - {nazwa: PKO Bank Polski, system: successfactors, adres: https://kariera.pkobp.pl, jezyk: pl_PL, slowa: [stażysta, staż, praktykant]}
+  - {nazwa: ING, system: workday, adres: https://ing.wd3.myworkdayjobs.com/ICSGBLCOR, slowa: [praktyki, intern]}
+  - {nazwa: Bosch, system: smartrecruiters, id: BoschGroup, kraj: pl}
+  - {nazwa: PMI, system: phenom, adres: https://join.pmicareers.com, kraj: Poland}
+  - {nazwa: Lionbridge, system: clinch, adres: https://careers.lionbridge.com/jobs/search, stron: 2}
+  - {nazwa: UNIQA, system: erecruiter, adres: https://www.uniqa.pl/oferty-pracy}
+
+poczta:
+  godziny: ["08:00", "12:00", "16:00", "20:00"]
+  # Pierwsze sprawdzenie wczytuje aplikacje wysłane od tej daty
+  od: 2026-10-01
+
+wysylka:
+  # Ile sekund czekać na potwierdzenie na stronie po kliknięciu
+  czekaj_na_potwierdzenie: 25
+  # Zgody w formularzach. rekrutacyjne: na tę i przyszłe rekrutacje, bez marketingowych; wymagane: tylko obowiązkowe; wszystkie: także marketingowe
+  zgody: rekrutacyjne
+  # Adres do odpowiedzi w zgłoszeniach wysyłanych e-mailem
+  odpowiedz_na: jan.przykladowy@example.com
+
+# Dane do formularzy. To PRZYKŁAD z wymyśloną osobą: wpisz swoje dane i usuń wiersz „przyklad”. Do tego czasu „Wyślij” działa tylko w trybie próbnym
+dane:
+  przyklad: true
+  # Kogo dotyczy szukanie: jedno zdanie dla modelu językowego, który ocenia ogłoszenia
+  opis: student informatyki (Data Science), Warszawa, dostępny od zaraz, do pełnego etatu
+  imie: Jan
+  nazwisko: Przykładowy
+  email: jan.przykladowy@example.com
+  telefon: "+48 000 000 000"
+  miasto: Warszawa
+  kraj: Polska
+  linkedin: https://www.linkedin.com/in/example
+  github: https://github.com/example
+  dostepnosc: od zaraz
+  wymiar: do pełnego etatu
