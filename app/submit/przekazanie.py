@@ -49,6 +49,9 @@ def wersja_pomocnika() -> str:
     return json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 
+PROGRAM = wersja_pomocnika()            # wersja z chwili uruchomienia: nowszy pomocnik nie wypełnia formularzy według starych reguł
+
+
 def pochodzenie() -> str:
     """Nagłówek Origin dodatku. Identyfikator wynika z klucza w manifeście, a strony internetowe nie potrafią go podrobić."""
     klucz = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))["key"]
@@ -92,7 +95,7 @@ def znajdz(adres: str, oid: int | None = None, reczna: bool = False) -> Zadanie 
 
 
 def opis(z: Zadanie) -> dict[str, Any]:
-    return {"oid": z.oid, "tytul": z.tytul, "firma": z.firma, "plik": z.pdf.name, "plik_od": len(poczatek_cv(z.kontekst.master.kto)) + 4, "sciezka": str(z.pdf), "potwierdzenie": POTWIERDZENIE.pattern, "adres_potwierdzenia": ADRES_POTWIERDZENIA.pattern}
+    return {"program": PROGRAM, "oid": z.oid, "tytul": z.tytul, "firma": z.firma, "plik": z.pdf.name, "plik_od": len(poczatek_cv(z.kontekst.master.kto)) + 4, "sciezka": str(z.pdf), "potwierdzenie": POTWIERDZENIE.pattern, "adres_potwierdzenia": ADRES_POTWIERDZENIA.pattern}
 
 
 def plan(cfg: Config, z: Zadanie, adres: str, pola: list[dict[str, Any]], przyciski: list[dict[str, Any]], konto: str = "", cv: str = "") -> dict[str, Any]:

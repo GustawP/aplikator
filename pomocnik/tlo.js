@@ -58,7 +58,10 @@ async function obsluz(w, nadawca) {
   }
   if (w.typ === "klik") {                                     // odnośniki „javascript:” działają tylko od strony samej witryny
     await chrome.scripting.executeScript({ target: { tabId: id, frameIds: [nadawca.frameId] }, world: "MAIN", args: [w.nr],
-      func: n => { const e = document.querySelector(`[data-apl-klik="${n}"]`); if (e) e.click(); } });
+      func: n => {
+        const szukaj = k => { let w = k.querySelector(`[data-apl-klik="${n}"]`); for (const x of w ? [] : k.querySelectorAll("*")) if (x.shadowRoot && (w = szukaj(x.shadowRoot))) break; return w; };
+        const e = szukaj(document); if (e) e.click();
+      } });
     return true;
   }
   return null;

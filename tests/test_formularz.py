@@ -45,6 +45,21 @@ def test_cv_nie_trafia_do_pola_na_zdjecie(opis, przyjmuje, rodzaj):
     assert decyduj(Pole(nr=0, typ="file", opis=opis, podpowiedz=przyjmuje), kontekst()).rodzaj == rodzaj
 
 
+@pytest.mark.parametrize("pole,rodzaj,wartosc", [
+    (dict(typ="file", opis="Choose a file or drop it here", grupa="Resume"), "plik", ""), (dict(typ="file", opis="Wybierz plik", grupa="Zdjęcie"), "pomin", ""),
+    (dict(typ="file", opis="Choose a file or drop it here", grupa="Choose an option to autocomplete your application."), "pomin", ""),
+    (dict(typ="file", opis="CV", grupa="Zdjęcie"), "plik", ""),                                     # własny podpis pola jest ważniejszy niż tekst nad nim
+    (dict(typ="textarea", opis="Let the company know about your interest working there", grupa="Message to the Hiring Team"), "wartosc", "Dzień dobry, to moja wiadomość."),
+    (dict(typ="textarea", opis="Why do you want to work here?", grupa="Message to the Hiring Team"), "pytanie", ""),
+    (dict(typ="tel", opis="Phone number", podpowiedz="kierunkowy +48"), "wartosc", "000000000"), (dict(typ="tel", opis="Phone number", podpowiedz="kierunkowy +1"), "pytanie", ""),
+    (dict(typ="text", opis="Facebook"), "pomin", ""), (dict(typ="text", opis="X (fka Twitter)"), "pomin", ""), (dict(typ="text", opis="Website"), "wartosc", DANE["github"]),
+    (dict(typ="wybor", opis="Country code *", wartosc="+48", wymagane=True), "pomin", ""), (dict(typ="wybor", opis="How did you hear about us? *", wymagane=True), "pytanie", ""),
+])
+def test_formularz_z_komponentow(pole, rodzaj, wartosc):
+    d = decyduj(Pole(nr=0, **pole), kontekst())
+    assert (d.rodzaj, d.wartosc) == (rodzaj, wartosc)
+
+
 @pytest.mark.parametrize("opis,typ,opcje", [
     ("Oczekiwania finansowe brutto", "text", []), ("Czy posiadasz orzeczenie o niepełnosprawności?", "radio", ["Tak", "Nie"]), ("Obywatelstwo", "text", []), ("Data urodzenia", "date", []),
     ("Dlaczego chcesz u nas pracować?", "textarea", []), ("Doświadczenie w spawaniu", "select", ["brak doświadczenia", "do 1 roku", "1-2 lata"]), ("Czy masz pozwolenie na pracę?", "radio", ["Tak", "Nie"]),

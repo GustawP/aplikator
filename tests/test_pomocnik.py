@@ -29,6 +29,30 @@ KROKI = """<form onsubmit="fetch('/odbior',{method:'POST',body:new FormData(this
 <div id=k3 hidden><label><input type=checkbox name=rodo required>Wyrażam zgodę na przetwarzanie moich danych w celu rekrutacji *</label><label><input type=checkbox name=przyszle>Wyrażam zgodę na udział w przyszłych rekrutacjach</label>
 <label><input type=checkbox name=news>Chcę otrzymywać newsletter</label><button>Wyślij aplikację</button></div></form><style>[hidden]{display:none}</style>"""
 
+# Formularz z komponentów (jak w SmartRecruiters): pola, etykiety i przyciski są w shadow DOM, a strona zna tylko to, co zgłosi komponent
+KOMPONENTY = """<main id=s1><oc-title>Easy Apply</oc-title><div><oc-text>Choose an option to autocomplete your application. You can still fill your profile manually.</oc-text><div><spl-dropzone id=parse></spl-dropzone></div></div>
+<div><oc-text>Fields marked with * are required.</oc-text><div><button type=button aria-label="Upload profile image"></button><input type=file id=avatar aria-label="Upload profile image" accept=".bmp,.gif,.jfif,.jpeg,.jpg,.png,.tif,.tiff,.webp" style="display:none"></div></div>
+<spl-input id=first label="First name" required></spl-input><spl-input id=last label="Last name" required></spl-input><spl-input id=mail type=email label=Email required></spl-input><spl-input id=mail2 type=email label="Confirm your email" required></spl-input>
+<spl-autocomplete id=city label=City></spl-autocomplete><spl-phone-field id=phone></spl-phone-field><spl-input id=li label=LinkedIn></spl-input><spl-input id=fb label=Facebook></spl-input><spl-input id=x label="X (fka Twitter)"></spl-input><spl-input id=www label=Website></spl-input>
+<div><oc-title>Resume</oc-title><spl-dropzone id=resume></spl-dropzone></div><div><oc-title>Message to the Hiring Team</oc-title><div><spl-textarea id=msg label="Let the company know about your interest working there"></spl-textarea></div></div><spl-button id=next>Next</spl-button></main>
+<main id=s2 hidden>%s<spl-checkbox id=zgoda>I consent to the processing of my personal data for future recruitment</spl-checkbox><spl-button id=submit>Submit</spl-button></main><style>[hidden]{display:none!important}oc-title,oc-text,spl-input,spl-button{display:block}</style>
+<script>
+const stan = {}, pliki = {}, S = (n, html, po) => customElements.define(n, class extends HTMLElement { connectedCallback() { if (this.shadowRoot) return; const r = this.attachShadow({mode: 'open'}); r.innerHTML = html(this); if (po) po(this, r); } });
+const zglos = (h, r) => { const i = r.querySelector('input, textarea'); i.addEventListener('input', () => h.dispatchEvent(new CustomEvent('splChange', {bubbles: true, composed: true, detail: i.value}))); };
+S('spl-input', h => `<div><label for=p>${h.getAttribute('label') || ''}${h.hasAttribute('required') && h.getAttribute('label') ? '<span>*</span>' : ''}</label><div><div></div><div><input id=p type=${h.getAttribute('type') || 'text'} aria-required=${h.hasAttribute('required')} ${h.hasAttribute('lista') ? 'role=combobox aria-autocomplete=list' : ''}></div></div></div>`, zglos);
+S('spl-textarea', h => `<label for=p>${h.getAttribute('label')}</label><div><textarea id=p></textarea></div>`, zglos);
+S('spl-phone-field', () => `<div><div><label>Phone number<span>*</span></label><div><spl-tooltip><button type=button aria-label="Country code">+48</button></spl-tooltip><spl-tooltip><spl-input type=tel required></spl-input></spl-tooltip></div></div></div>`);
+S('spl-autocomplete', h => `<div><spl-input lista label=${h.getAttribute('label')}></spl-input></div><ul role=listbox></ul>`, (h, r) => {
+  r.addEventListener('splChange', e => { e.stopPropagation(); const u = r.querySelector('ul'); u.innerHTML = ''; if (e.detail) setTimeout(() => { for (const m of BRAK_MIAST ? [] : ['Warsong, Australia', 'Warsaw, Poland']) { const o = document.createElement('li'); o.setAttribute('role', 'option'); o.textContent = m; o.onclick = () => { r.querySelector('spl-input').shadowRoot.querySelector('input').value = m; stan[h.id] = m; u.innerHTML = ''; }; u.append(o); } }, 500); }); });
+S('spl-dropzone', () => `<label for=p>Choose a file or drop it here</label><input id=p type=file accept=".doc,.pdf,.png">`, (h, r) => { r.querySelector('input').onchange = e => { const f = e.target.files[0]; r.innerHTML = '<div role=progressbar style="width:9px;height:9px"></div>'; setTimeout(() => { pliki[h.id] = (pliki[h.id] || []).concat(f); r.innerHTML = '<div><span></span><button type=button aria-label=Remove></button></div>'; r.querySelector('span').textContent = f.name; }, 2500); }; });
+S('spl-select', h => `<label for=p>${h.getAttribute('label')}<span>*</span></label><button id=p type=button aria-haspopup=listbox>Select</button>`);
+S('spl-button', () => '<button type=button><slot></slot></button>');
+S('spl-checkbox', () => '<label><input type=checkbox><span><slot></slot></span></label>', (h, r) => { r.querySelector('input').onchange = e => { stan[h.id] = e.target.checked; }; });
+document.addEventListener('splChange', e => { stan[e.composedPath().find(x => x.id && x.id !== 'p').id] = e.detail; });
+next.onclick = () => { if (stan.first && stan.last && stan.mail === stan.mail2 && stan.phone && !document.querySelector('#resume').shadowRoot.querySelector('[role=progressbar]')) { s1.hidden = true; s2.hidden = false; } };
+document.querySelector('#submit').onclick = () => { const d = new FormData(); for (const [k, v] of Object.entries(stan)) d.append(k, v); for (const [k, v] of Object.entries(pliki)) for (const f of v) d.append('plik_' + k, f); fetch('/odbior', {method: 'POST', body: d}).then(() => { document.body.innerHTML = '<h1>Thank you for applying</h1>'; }); };
+</script>"""
+
 
 class Witryny(Portal):
     def do_GET(self):
@@ -41,7 +65,8 @@ class Witryny(Portal):
         if host.startswith("system.erecruiter.pl"):
             return self.odpowiedz(erecruiter(Portal.pliki))
         if host.startswith("kariera."):
-            return self.odpowiedz(KROKI if self.path == "/kroki" else U_FIRMY)
+            return self.odpowiedz({"/kroki": KROKI, "/komponenty": "<script>const BRAK_MIAST = false</script>" + KOMPONENTY.replace("%s", ""),
+                                 "/z-listami": "<script>const BRAK_MIAST = true</script>" + KOMPONENTY.replace("%s", '<spl-select id=skad label="How did you hear about us?"></spl-select>')}.get(self.path, U_FIRMY))
         return self.odpowiedz({"wlasny": Portal.wlasny(), "opcjonalny": Portal.wlasny(True),
                                "firma": FIRMA, "sprawdzanie": SPRAWDZANIE}.get(Portal.strona, "<h1>Oferty pracy</h1><input name=szukaj placeholder='Miejscowość'>"))
 
@@ -213,8 +238,13 @@ def test_pomocnik_sam_wczytuje_nowa_wersje(swiat, monkeypatch):
     (swiat.folder / "pomocnik.js").write_text(js.replace(" Dołączone CV: ", " Nowa wersja dołączyła CV: "), encoding="utf-8")
     monkeypatch.setattr(przekazanie, "wersja_pomocnika", lambda: nowa)
     s.reload()
-    assert widzi(nowa) and "Nowa wersja dołączyła CV: CV_Jan_Przykladowy" in swiat.mowi(swiat.wyslij(), "Gotowe")
+    assert widzi(nowa)
+    f = swiat.wyslij()
+    assert "uruchom start.bat" in swiat.mowi(f, "działa jeszcze stara") and f.input_value("[name=message]") == ""
     assert len(swiat.ctx.pages) == 2    # formularz otwiera tylko najnowsza kopia dodatku
+    monkeypatch.setattr(przekazanie, "PROGRAM", nowa)           # po ponownym uruchomieniu aplikacji
+    f.reload()
+    assert "Nowa wersja dołączyła CV: CV_Jan_Przykladowy" in swiat.mowi(f, "Gotowe")
 
 
 def test_stary_pomocnik_nie_wypelnia_po_cichu(swiat, monkeypatch):
@@ -239,6 +269,35 @@ def test_strona_firmy_po_kliknieciu_ikony(swiat):
     assert k.locator("#aplikator-pomocnik").count() == 0 and k.input_value("[name=fn]") == ""            # bez ikony pomocnik nie rusza stron firm
     swiat.ikona(k)
     assert "Why us" in swiat.mowi(k, "Uzupełnij") and k.input_value("[name=fn]") == "Jan" and k.evaluate("document.querySelector('[name=cv]').files.length") == 1 and Portal.odebrane == []
+
+
+def test_formularz_z_komponentow(swiat, cfg, baza):
+    """Pola w shadow DOM: zwykłe przeszukanie strony ich nie widzi. CV ma trafić do „Resume”, a nie do zdjęcia ani do wczytywania danych z CV."""
+    Portal.strona = "firma"
+    f = swiat.wyslij()
+    f.goto("http://kariera.firma-testowa.pl/komponenty")
+    time.sleep(1)
+    swiat.ikona(f)
+    p = baza.paczka(swiat.oid)
+    nazwa = p["pdf"].rsplit("/", 1)[-1]
+    assert f"Dołączone CV: {nazwa}" in swiat.mowi(f, "kliknij „Submit”", 45)                                # sam przeszedł na drugą stronę, a wysłanie zostawił
+    d = cfg.dane_osobowe
+    assert f.evaluate("stan") == {"first": "Jan", "last": "Przykładowy", "mail": d["email"], "mail2": d["email"], "city": "Warsaw, Poland", "phone": "000000000", "li": d["linkedin"], "www": d["github"], "msg": p["wiadomosc"], "zgoda": True}
+    assert f.evaluate("Object.entries(pliki).map(([k, v]) => [k, v.map(f => f.name)])") == [["resume", [nazwa]]] and f.evaluate("avatar.files.length") == 0 and Portal.odebrane == []
+    f.get_by_role("button", name="Submit").click()
+    assert swiat.status("wyslana") and len(Portal.odebrane) == 1 and b"%PDF" in Portal.odebrane[0]
+
+
+def test_listy_w_komponentach(swiat):
+    """Miasto spoza podpowiedzi strona by odrzuciła, więc pole zostaje puste. O obowiązkowej liście z przycisku pomocnik mówi, bo sam jej nie ustawi."""
+    Portal.strona = "firma"
+    f = swiat.wyslij()
+    f.goto("http://kariera.firma-testowa.pl/z-listami")
+    time.sleep(1)
+    swiat.ikona(f)
+    t = swiat.mowi(f, "kliknij „Submit”", 45)
+    assert "How did you hear about us?" in t and "Gotowe" not in t and "Country code" not in t
+    assert "city" not in f.evaluate("stan") and f.evaluate("city.shadowRoot.querySelector('spl-input').shadowRoot.querySelector('input').value") == ""
 
 
 def test_formularz_na_kilka_stron_ze_zgodami(swiat):

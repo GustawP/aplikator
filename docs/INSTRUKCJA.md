@@ -61,7 +61,7 @@ Zamiast hasła aplikacji możesz użyć Gmail API tylko do odczytu: w Google Clo
 
 - Pierwsze „Wyślij” przy zwiniętej ofercie tylko otwiera podgląd. Drugie wysyła dokładnie tę wersję, którą widzisz.
 - **Pracuj.pl i strony firm.** Drugie „Wyślij” otwiera formularz w nowej karcie Twojej przeglądarki, tam, gdzie jesteś zalogowany. Pomocnik wpisuje dane, dodaje CV z podglądu, zaznacza zgody i przechodzi przez kolejne strony. Przycisk wysyłający klikasz Ty. Portale sprawdzają, czy odwiedza je człowiek, dlatego aplikacja nie otwiera ich formularzy we własnym oknie.
-- Na stronach firm kliknij ikonę pomocnika albo Alt+A. Bez tego niczego tam nie rusza. Na LinkedInie nie działa.
+- Na stronach firm kliknij ikonę pomocnika albo Alt+A. Bez tego niczego tam nie rusza. Czyta też formularze złożone z komponentów, np. w SmartRecruiters. Na LinkedInie nie działa.
 - Pola, których pomocnik nie zna, obrysowuje i wymienia w okienku w rogu. Tego, co poprawisz sam, już nie zmienia.
 - Zgody zaznacza wszystkie oprócz marketingowych. Zmienisz to w `config.yaml` (`wysylka.zgody`). Oświadczeń o Tobie, np. o orzeczeniu albo karalności, nie zaznacza nigdy.
 - Status zmienia się na „Wysłana”, gdy strona podziękuje za aplikację, albo na „Dostarczona”, gdy przyjdzie mail z potwierdzeniem. Przez 40 minut po kliknięciu aplikacja sprawdza pocztę częściej.

@@ -12,13 +12,14 @@ from ..text import czysc, norm
 @dataclass
 class Pole:
     nr: int
-    typ: str                 # text, email, tel, textarea, select, radio, lista (rozwijana z kratkami), checkbox, file, date, number
+    typ: str                 # text, email, tel, textarea, select, radio, lista (rozwijana z kratkami), checkbox, file, date, number, wybor (lista z przycisku)
     opis: str                # etykieta widoczna dla człowieka
     nazwa: str = ""          # atrybuty name/id/autocomplete, pomocniczo
     wymagane: bool = False
     opcje: list[str] = field(default_factory=list)
     wartosc: str = ""
-    podpowiedz: str = ""     # placeholder
+    podpowiedz: str = ""     # placeholder, a przy pliku rodzaje, które przyjmuje pole
+    grupa: str = ""          # tekst nad polem na plik albo dłuższy tekst, np. tytuł części formularza
     maks: int = 0            # najwyższa liczba znaków, 0 = bez limitu
 
     @property
@@ -82,15 +83,22 @@ def decyduj(p: Pole, k: Kontekst) -> Decyzja:
             return Decyzja("wartosc", traf) if traf else Decyzja("pytanie")
         return Decyzja("wartosc", w)
 
+    if p.typ == "wybor":
+        return Decyzja("pytanie") if p.wymagane and not p.wartosc else Decyzja("pomin")
+
     # 2. Pliki
     if p.typ == "file":
+        if p.grupa and not re.search(r"\bcv\b|zyciorys|resume|curriculum|zdjeci|photo|image|list|letter|portfolio", razem):
+            razem = f"{razem} {norm(p.grupa)}"             # „Wybierz plik” nie mówi, co to za pole, a tytuł nad nim tak
+            if re.search(r"auto ?(complete|fill)|pre-?fill|automatyczn\w* (uzupeln|wypeln)", razem):
+                return Decyzja("pomin")                     # wczytywanie danych z CV: pola są już wypełnione, a CV idzie do właściwej części
         if re.search(r"otherfiles|dodatkow\w* (zalaczn|plik|dokument)", razem):
             return Decyzja("pomin")
         if re.search(r"list motyw|cover letter|motivation", razem) and not re.search(r"\bcv\b|zyciorys|resume", razem):
             return Decyzja("pytanie") if p.wymagane else Decyzja("pomin")
         if re.search(r"zdjeci|fotograf|photo|\b(image|picture|avatar|headshot)\b|portfolio|dyplom|certyfikat|swiadectw|inne dokument|other doc|additional", razem) and not re.search(r"\bcv\b|resume", razem):
             return Decyzja("pytanie") if p.wymagane else Decyzja("pomin")
-        if re.fullmatch(r"(\s*(image/[\w.*+-]+|\.(jpe?g|png|gif|webp|bmp|heic|svg))\s*,?)+", p.podpowiedz.lower()):
+        if re.fullmatch(r"(\s*(image/[\w.*+-]+|\.(jpe?g|jfif|png|gif|webp|bmp|heic|avif|tiff?|svg))\s*,?)+", p.podpowiedz.lower()):
             return Decyzja("pytanie") if p.wymagane else Decyzja("pomin")        # pole przyjmuje tylko obrazki
         return Decyzja("plik")
 
@@ -128,13 +136,18 @@ def decyduj(p: Pole, k: Kontekst) -> Decyzja:
             return Decyzja("wartosc", d.get("email", ""))
         if p.typ == "tel" or re.search(r"telefon|phone|mobile|komork|\bnr tel", razem):
             t = d.get("telefon", "")
-            if k.pracuj or re.search(r"cyfr|digits|123456789", norm(f"{p.podpowiedz} {p.opis}")):
+            osobno = re.search(r"kierunkowy \+\s?(\d+)", p.podpowiedz)              # kierunkowy wybiera się z listy obok pola
+            if osobno and not re.sub(r"\D", "", t).startswith(osobno[1]):
+                return _nieznane(p, k)
+            if k.pracuj or osobno or re.search(r"cyfr|digits|123456789", norm(f"{p.podpowiedz} {p.opis}")):
                 t = re.sub(r"\D", "", t)
                 t = t[2:] if len(t) == 11 and t.startswith("48") else t
             return Decyzja("wartosc", t)
         if re.search(r"linkedin", razem):
             return Decyzja("wartosc", d.get("linkedin", ""))
-        if re.search(r"github|portfolio|repozytor", razem):
+        if not p.wymagane and re.search(r"facebook|twitter|instagram|tiktok|youtube|\bxing\b|skype|whats ?app", n):
+            return Decyzja("pomin")
+        if re.search(r"github|portfolio|repozytor", razem) or re.search(r"^(personal |your |twoja )?(web ?site|web ?page|homepage|strona (www|internetowa))\b", n):
             return Decyzja("wartosc", d.get("github", ""))
         if re.search(r"^(miasto|miejscowosc|city|town|location|lokalizacja|miejsce zamieszkania|current location)", n):
             return Decyzja("wartosc", d.get("miasto", ""))
@@ -142,6 +155,8 @@ def decyduj(p: Pole, k: Kontekst) -> Decyzja:
             return Decyzja("wartosc", d.get("kraj", ""))
         # 6. Wiadomość lub list
         if re.search(r"wiadomosc|list motywacyjny|cover letter|message|tresc zgloszenia|notatk\w* dla|informacj\w+ dla (rekrutera|pracodawcy)|dodatkowe informacje", n) and p.typ in ("textarea", "text"):
+            return Decyzja("wartosc", k.wiadomosc)
+        if p.typ == "textarea" and "?" not in p.opis and not re.search(r"\bwhy\b|dlaczego|opisz|describe", n) and re.search(r"(message|note) (to|for) (the )?(hiring|recruit)|wiadomosc do|cover letter|list motywacyjny", norm(p.grupa)):
             return Decyzja("wartosc", k.wiadomosc)
         if re.search(r"dostepn|od kiedy|kiedy mozesz (zaczac|rozpoczac)|start date|availab|notice period|okres wypowiedzenia", n) and p.typ != "date":
             return Decyzja("wartosc", d.get("dostepnosc", "od zaraz") if k.jezyk == "pl" else "Immediately")

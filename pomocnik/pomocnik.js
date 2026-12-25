@@ -4,6 +4,7 @@
   if (globalThis.aplStart) return globalThis.aplStart();
   const czekaj = ms => new Promise(r => setTimeout(r, ms));
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const pole1 = s => $(s) || apl.wszystkie(s)[0] || null;     // także wewnątrz komponentów strony (shadow DOM)
   const tekst = e => (e ? e.innerText || e.textContent || "" : "").replace(/\s+/g, " ").trim();
   const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[łŁ]/g, "l").toLowerCase().replace(/\s+/g, " ").trim();
   const widoczny = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return s.visibility !== "hidden" && s.display !== "none" && r.width > 0 && r.height > 0; };
@@ -19,8 +20,9 @@
 
   // Co poprawisz sam, tego pomocnik już nie zmienia
   for (const n of ["input", "change"]) addEventListener(n, e => {
-    if (wypelniam || !z || !e.isTrusted || !e.target.getAttribute) return;
-    const nr = e.target.getAttribute("data-apl"), p = nr === null ? null : pola[parseInt(nr, 10)];
+    const cel = e.composedPath()[0];
+    if (wypelniam || !z || !e.isTrusted || !cel.getAttribute) return;
+    const nr = cel.getAttribute("data-apl"), p = nr === null ? null : pola[parseInt(nr, 10)];
     if (p && !twoje.has(nazwaPola(p))) { twoje.add(nazwaPola(p)); powiedz("stan", { stan: { twoje: [...twoje] } }).catch(() => {}); }
   }, true);
 
@@ -61,7 +63,7 @@
 
   // --- wypełnianie ---
   async function kliknij(e) { const nr = `${Date.now()}-${++nrKlik}`; e.setAttribute("data-apl-klik", nr); await powiedz("klik", { nr }); }
-  const zdarzenia = e => { for (const n of ["input", "change"]) e.dispatchEvent(new Event(n, { bubbles: true })); };
+  const zdarzenia = e => { for (const n of ["input", "change"]) e.dispatchEvent(new Event(n, { bubbles: true, composed: true })); };
   async function ustawPlik(pole) {                            // pole szukane dopiero, gdy plik jest gotowy: strona mogła je w tym czasie narysować od nowa
     if (!plikCv) { const p = await powiedz("plik"); plikCv = new File([Uint8Array.from(atob(p.dane), c => c.charCodeAt(0))], p.nazwa, { type: "application/pdf" }); }
     const e = pole(), dt = new DataTransfer(); dt.items.add(plikCv); e.files = dt.files; zdarzenia(e);
@@ -132,29 +134,58 @@
     }
     if (ile) await czekaj(500);
   }
+  /* CV na stronie firmy: raz na jedno otwarcie strony, a nazwa pliku na stronie znaczy, że już tam jest */
+  let wgranePola = new Set(), bezWyboru = new Set();
+  const cvNaStronie = () => apl.wszystkie("*").some(e => !e.children.length && (e.textContent || "").length < 400 && naszPlik(e.textContent || "") || e.type === "file" && [...e.files].some(f => f.name === z.plik));
+  async function dodajCv(p, e) {
+    const k = p.opis + "|" + p.grupa;
+    if (e.files.length || wgranePola.has(k) || cvNaStronie()) return;
+    wgranePola.add(k);
+    await ustawPlik(() => pole1(`[data-apl="${p.nr}"]`));
+    if (!await az(cvNaStronie, 20000)) throw new Error("CV się nie dodało");
+    await czekaj(1500);                                       // strona wysyła plik na serwer
+    await az(() => !apl.wszystkie("progress, [role=progressbar], [aria-busy=true]").some(widoczny), 30000);
+  }
+  /* Miasto i podobne pola przyjmują tylko pozycję z listy podpowiedzi. Gdy jej nie ma, pole zostaje puste */
+  const zListy = e => e.getAttribute("role") === "combobox" || /list|both/.test(e.getAttribute("aria-autocomplete") || "");
+  async function wybierzZListy(p, e, wartosc) {
+    const slowa = norm(wartosc) === "warszawa" ? ["warszawa", "warsaw"] : [norm(wartosc)], pasuje = t => slowa.some(s => norm(t).startsWith(s));
+    if (pasuje(e.value)) return true;
+    if (bezWyboru.has(nazwaPola(p))) return false;
+    const opcja = () => apl.wszystkie("[role=option]").find(o => widoczny(o) && pasuje(apl.napis(o)));
+    e.focus({ preventScroll: true }); e.value = wartosc; zdarzenia(e);
+    await az(opcja, 5000);
+    const o = opcja();
+    if (o) { nacisnij(o, false); await czekaj(400); const jeszcze = opcja(); if (jeszcze) { nacisnij(jeszcze, true); await czekaj(400); } }
+    else { bezWyboru.add(nazwaPola(p)); e.value = ""; zdarzenia(e); }
+    e.blur();
+    return !!o;
+  }
   async function wypelnij(plan, cv) {
     const nieudane = [];
     for (const d of plan.pola) {
       const p = pola[d.nr]; if (!p || twoje.has(nazwaPola(p))) continue;
-      const e = $(`[data-apl="${d.nr}"]`);
+      const e = pole1(`[data-apl="${d.nr}"]`);
       try {
-        if (d.rodzaj === "plik") { if (cv === null && e && !e.files.length) await ustawPlik(() => $(`[data-apl="${d.nr}"]`)); }
+        if (d.rodzaj === "plik") { if (cv === null && e) await dodajCv(p, e); }
         else if (d.rodzaj === "zaznacz") { if (!e.checked) e.click(); if (!e.checked) nieudane.push(p.opis); }
         else if (d.rodzaj === "wartosc") {
-          if (p.typ === "radio" || p.typ === "lista") { const o = $(`[data-apl="${d.nr}-${d.i}"]`); if (o && !o.checked) o.click(); }
+          if (p.typ === "radio" || p.typ === "lista") { const o = pole1(`[data-apl="${d.nr}-${d.i}"]`); if (o && !o.checked) o.click(); }
           else if (p.typ === "select") { const o = [...e.options].find(o => tekst(o) === d.wartosc); if (o && e.value !== o.value) { e.value = o.value; zdarzenia(e); } }
+          else if (d.wartosc && zListy(e)) { if (!await wybierzZListy(p, e, d.wartosc) && p.wymagane) nieudane.push(p.opis); }
           else if (d.wartosc && e.value !== d.wartosc) { e.focus({ preventScroll: true }); e.value = d.wartosc; zdarzenia(e); e.blur(); }
         }
-      } catch (b) { nieudane.push(p.opis); }
+      } catch (b) { nieudane.push(p.typ === "file" && p.grupa || p.opis); }
     }
     return nieudane;
   }
-  const puste = p => { const e = $(`[data-apl="${p.nr}"]`); return p.opcje.length && p.typ !== "select" ? !$$(`[data-apl^="${p.nr}-"]`).some(o => o.checked) : !e || (p.typ === "checkbox" ? !e.checked : p.typ === "file" ? !e.files.length : !e.value); };
+  const puste = p => { const e = pole1(`[data-apl="${p.nr}"]`); return p.opcje.length && p.typ !== "select" ? !apl.wszystkie(`[data-apl^="${p.nr}-"]`).some(o => o.checked) : !e || (p.typ === "checkbox" ? !e.checked : p.typ === "file" ? !e.files.length : !e.value); };
 
   async function pracuj() {
     z = await powiedz("zadanie");
     if (!z) return;
-    twoje = new Set(z.twoje); plikCv = null; nieZdjete = false;
+    if (z.program !== chrome.runtime.getManifest().version) { pokaz("Aplikator ma w folderze nową wersję, ale działa jeszcze stara. Zamknij go, uruchom start.bat, odśwież jego stronę i kliknij „Wyślij” przy tej ofercie jeszcze raz."); return; }
+    twoje = new Set(z.twoje); plikCv = null; nieZdjete = false; wgranePola = new Set(); bezWyboru = new Set();
     if (/(^|\.)pracuj\.pl$/.test(location.hostname)) z.cvWgrane = z.cvDodane = false;      // odświeżona strona znów ma CV z konta; eRecruiter pamięta wgrane pliki
     let dalej = 0;
     for (;;) {
@@ -189,21 +220,21 @@
       if (!z.wypelniona) { z.wypelniona = true; await powiedz("stan", { stan: { wypelniona: true } }); }
 
       const brak = () => plan.pytania.filter(q => pola[q.nr] && puste(pola[q.nr]));
-      for (const q of plan.pytania) { const e = $(`[data-apl="${q.nr}"]`) || $(`[data-apl="${q.nr}-0"]`); const r = e && (widoczny(e) ? e : e.closest("label, fieldset, div")); if (r) { r.style.outline = "3px solid #e0a020"; r.style.outlineOffset = "2px"; } }
+      for (const q of plan.pytania) { const e = pole1(`[data-apl="${q.nr}"]`) || pole1(`[data-apl="${q.nr}-0"]`); const r = e && (widoczny(e) ? e : e.closest("label, fieldset, div")); if (r) { r.style.outline = "3px solid #e0a020"; r.style.outlineOffset = "2px"; } }
       const napisy = [...brak().map(q => q.opis + (q.wymagane ? "" : " (nieobowiązkowe)")), ...nieudane.map(x => "sprawdź: " + x), ...(cv === false ? [`CV: ${obceCv ? `w formularzu jest „${obceCv}”. Usuń je i dodaj` : "dodaj"} plik ${z.plik}`] : [])];
       const sciezka = cv === false || cv === "twoje" ? z.sciezka || "" : "";
       const uwaga = [cv === "twoje" ? `W formularzu jest teraz CV „${obceCv}”, a nie ${z.plik}. Jeśli to pomyłka, usuń je i dodaj właściwe.` : "", plan.uwaga].filter(Boolean).join(" ");
-      const przycisk = nr => nr === null ? null : $(`[data-aplb="${nr}"]`);
+      const przycisk = nr => nr === null ? null : pole1(`[data-aplb="${nr}"]`);
       const wyslij = przycisk(plan.wyslij), nastepna = przycisk(plan.dalej), bylo = odcisk();
       if (nastepna && !napisy.length && dalej < 12) {
         dalej++; pokaz("Ta strona gotowa, przechodzę dalej…");
         await kliknij(nastepna);
         if (await az(() => odcisk() !== bylo, 8000)) continue;
-        pokaz(`Formularz nie przechodzi dalej. Sprawdź zaznaczone pola i kliknij „${tekst(nastepna) || nastepna.value}”.`);
+        pokaz(`Formularz nie przechodzi dalej. Sprawdź zaznaczone pola i kliknij „${apl.napis(nastepna)}”.`);
       } else {
-        const cel = nastepna || wyslij, napis = cel ? tekst(cel) || cel.value : "Wyślij";
+        const cel = nastepna || wyslij, napis = cel ? apl.napis(cel) : "Wyślij";
         if (wyslij && !nastepna) { wyslij.style.outline = "3px solid #2fa35a"; wyslij.style.outlineOffset = "3px"; if (!napisy.length) wyslij.scrollIntoView({ block: "center" }); }
-        pokaz(napisy.length ? `Resztę wypełniłem. Uzupełnij, a potem kliknij „${napis}”:` : `Gotowe.${cv === true ? ` Dołączone CV: ${z.plik}.` : ""} Sprawdź formularz i kliknij „${napis}”.`, napisy, uwaga, sciezka);
+        pokaz(napisy.length ? `Resztę wypełniłem. Uzupełnij, a potem kliknij „${napis}”:` : `Gotowe.${cv === true || cv === null && wgranePola.size ? ` Dołączone CV: ${z.plik}.` : ""} Sprawdź formularz i kliknij „${napis}”.`, napisy, uwaga, sciezka);
       }
       await zmiana(bylo);
     }
